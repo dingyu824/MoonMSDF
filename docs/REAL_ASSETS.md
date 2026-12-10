@@ -15,8 +15,8 @@ All measurements below are reproducible via `python tools/verify_all.py` on comm
 
 - **Input**: Printable ASCII (`U+0020..U+007E`) + 6 composite accents (`Â Ä Ç É Ñ Ü`) = **101 glyphs** (`100` non-empty placed + `1` whitespace), `32×32` per glyph, `cell_padding = 2`, `px_range = 4.0`.
 - **Result** ([c5_atlas_check.json](./evidence/c5_atlas_check.json)):
-  - Packed canvas: **`342 × 342` RGBA MTSDF** (PNG size `468,944` bytes, decoded cleanly by third-party **Pillow** with valid `IHDR`/`IDAT`/`IEND` CRC-32 & zlib/Adler-32).
-  - End-to-end Node JS runtime (including TTF parse, 100 glyph MTSDF + error correction, MaxRects packing, PNG & JSON write): **`480.0 ms`**.
+  - Packed canvas: **`342 × 342` RGBA MTSDF** (PNG size `468,301` bytes, SHA-256 `9ad5ee1642a18ec33d022d8b109467f9300b839e2a634980c6874399adf45454`, decoded cleanly by third-party **Pillow** with valid `IHDR`/`IDAT`/`IEND` CRC-32 & zlib/Adler-32).
+  - End-to-end Node JS runtime (including TTF parse, 100 glyph MTSDF + error correction, MaxRects packing, PNG & JSON write): **`549.8 ms`**.
   - Pairwise overlaps: **`0`**. UV round-trip error: `< 1e-12`.
   - Overflow guard: packing 6 × `32×32` glyphs into `40×40` returns non-zero exit with `ATLAS_OVERFLOW` and writes no partial files.
 
@@ -30,9 +30,9 @@ All 14 assets are generated at **`32 × 32`** (`px_range = 4.0`, `padding_px = 4
 | `dejavu_sans/'M'` | `0.989000` (180) | `1.000000` (0) | **`1.000000` (0)** | 10 | Exact 0-error reconstruction |
 | `dejavu_sans/'W'` | `0.982314` (196) | `1.000000` (0) | **`1.000000` (0)** | 24 | Exact 0-error reconstruction |
 | `dejavu_sans/'X'` | `0.986100` (143) | `1.000000` (0) | **`1.000000` (0)** | 15 | Exact 0-error reconstruction |
-| `dejavu_sans/'#'` | `0.977075` (303) | `0.999542` (6) | **`0.999542` (6)** | 114 | -98.0% errors vs SDF |
+| `dejavu_sans/'#'` | `0.977075` (303) | `0.975181` (325) | **`0.999542` (6)** | 114 | **EC eliminated 319 crossing-bar errors** (-98.0% vs SDF) |
 | `dejavu_sans/'É'` (composite) | `0.970985` (217) | `0.995581` (33) | **`0.999328` (5)** | 67 | **EC eliminated all 28 false-positive spikes** (-97.7% vs SDF) |
-| `dejavu_sans/'&'` | `0.982888` (207) | `0.994847` (62) | **`0.994847` (62)** | 110 | Complex double-loop curves (-70.0% vs SDF) |
+| `dejavu_sans/'&'` | `0.982888` (207) | `0.885805` (1374) | **`0.994847` (62)** | 110 | **EC eliminated 1,312 proximity-artifact errors** (-70.0% vs SDF) |
 | `dejavu_sans/'g'` | `0.985909` (155) | `0.992332` (84) | **`0.992332` (84)** | 0 | Double-story curved glyph (-45.8% vs SDF) |
 | `svg/hollow_frame.svg` | `0.998265` (48) | `1.000000` (0) | **`1.000000` (0)** | 0 | Outer + inner 90° corners exact |
 | `svg/lightning.svg` | `0.985150` (142) | `1.000000` (0) | **`1.000000` (0)** | 60 | 7 sharp corners exact |
@@ -43,7 +43,7 @@ All 14 assets are generated at **`32 × 32`** (`px_range = 4.0`, `padding_px = 4
 
 **Aggregate across all 14 real assets**:
 - Total error pixels: **`2,321` (SDF) → `401` (MSDF/MTSDF)** (**`-82.72%`**).
-- Mean IoU: **`0.986371` (SDF) → `0.998018` (MSDF/MTSDF)**.
+- Mean IoU: **`0.985800` (SDF) → `0.998018` (MSDF/MTSDF)**.
 
 ## 4. Independent Analytical Distance & Consumer Checks (`C1`, `C7`)
 

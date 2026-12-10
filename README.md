@@ -73,8 +73,8 @@ node tools/moonmsdf_cli.mjs compare --ttf testdata/fonts/dejavu_sans_subset.ttf 
 Measured at `32×32 → 256×256` (`8×` upscale, `65,536` pixels) across 14 real assets (6 SVG icons + 8 `DejaVu Sans` `.ttf` glyphs — full table in [docs/REAL_ASSETS.md](./docs/REAL_ASSETS.md)):
 
 - **TrueType parity vs Python `fontTools`**: 21 glyphs (including all 6 real composite accented glyphs `Â Ä Ç É Ñ Ü`) verified point-for-point with **`0.0` font units max coordinate diff** ([c2_ttf_diff.json](./docs/evidence/c2_ttf_diff.json)).
-- **101-glyph DejaVu Sans RGBA MTSDF Atlas**: packs into `342×342` in **`480 ms`** on Node JS, verified by Pillow with 0 overlaps ([c5_atlas_check.json](./docs/evidence/c5_atlas_check.json)).
-- **Aggregate reconstruction accuracy**: total error pixels dropped from **`2,321` (SDF) → `401` (MSDF/MTSDF)** (**`-82.72%`**); real `DejaVu Sans` glyphs `A`, `M`, `W`, `X` hit exact **`IoU = 1.000000`** (`0` errors out of `65,536`), and composite glyph `É` improved from `217` errors (SDF) / `33` errors (MSDF without EC) down to **`5` errors** (`IoU = 0.999328`) with 1-Lipschitz bilinear error correction ([c6_quality_metrics.json](./docs/evidence/c6_quality_metrics.json)).
+- **101-glyph DejaVu Sans RGBA MTSDF Atlas**: packs into `342×342` (`468,301` bytes PNG) in **`~550 ms`** on Node JS, verified by Pillow with 0 overlaps ([c5_atlas_check.json](./docs/evidence/c5_atlas_check.json)).
+- **Aggregate reconstruction accuracy**: total error pixels dropped from **`2,321` (SDF) → `401` (MSDF/MTSDF)** (**`-82.72%`**); real `DejaVu Sans` glyphs `A`, `M`, `W`, `X` hit exact **`IoU = 1.000000`** (`0` errors out of `65,536`), while 1-Lipschitz bilinear error correction eliminated severe proximity/crossing artifacts on `'#'` (`325 → 6` errors), `'&'` (`1,374 → 62` errors), and composite glyph `'É'` (`33 → 5` errors, `IoU = 0.999328`) ([c6_quality_metrics.json](./docs/evidence/c6_quality_metrics.json)).
 
 ## Running Tests & Full Verification
 
