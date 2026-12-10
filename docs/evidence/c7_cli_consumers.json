@@ -11,7 +11,7 @@
     ],
     "output": "CONSUMER_OK png=852 iou=1"
   },
-  "moonPackageZipSha256": "ed4bc5f0a4da7c36928fa70412f2decf2e0d205a0641bb2cefb93eedf8a408d7",
+  "moonPackageZipSha256": "56e7cd755f025d07730aba173b688dde27e354b0e6a81c1898326c9c6171c9f0",
   "moonPackageConsumer": {
     "label": "moon_package",
     "targets": [

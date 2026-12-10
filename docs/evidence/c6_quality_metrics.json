@@ -18,7 +18,7 @@
     {
       "asset": "svg/arc_diamond_ring.svg",
       "kind": "svg",
-      "elapsedMs": 165.5,
+      "elapsedMs": 182.3,
       "sdfIou": 0.993716,
       "sdfErr": 154,
       "msdfNoEcIou": 0.993068,
@@ -31,7 +31,7 @@
     {
       "asset": "svg/arrow_sharp.svg",
       "kind": "svg",
-      "elapsedMs": 135.1,
+      "elapsedMs": 137.1,
       "sdfIou": 0.982463,
       "sdfErr": 178,
       "msdfNoEcIou": 0.993255,
@@ -44,7 +44,7 @@
     {
       "asset": "svg/hollow_frame.svg",
       "kind": "svg",
-      "elapsedMs": 126.8,
+      "elapsedMs": 145.2,
       "sdfIou": 0.998265,
       "sdfErr": 48,
       "msdfNoEcIou": 1,
@@ -57,7 +57,7 @@
     {
       "asset": "svg/lightning.svg",
       "kind": "svg",
-      "elapsedMs": 131.7,
+      "elapsedMs": 136.7,
       "sdfIou": 0.98515,
       "sdfErr": 142,
       "msdfNoEcIou": 1,
@@ -70,7 +70,7 @@
     {
       "asset": "svg/shield_badge.svg",
       "kind": "svg",
-      "elapsedMs": 148.4,
+      "elapsedMs": 161.0,
       "sdfIou": 0.998347,
       "sdfErr": 38,
       "msdfNoEcIou": 0.999652,
@@ -83,7 +83,7 @@
     {
       "asset": "svg/star.svg",
       "kind": "svg",
-      "elapsedMs": 124.8,
+      "elapsedMs": 150.2,
       "sdfIou": 0.980986,
       "sdfErr": 224,
       "msdfNoEcIou": 0.999829,
@@ -96,7 +96,7 @@
     {
       "asset": "dejavu_sans/'A' (U+0041)",
       "kind": "ttf",
-      "elapsedMs": 142.5,
+      "elapsedMs": 208.4,
       "sdfIou": 0.988,
       "sdfErr": 136,
       "msdfNoEcIou": 1,
@@ -109,7 +109,7 @@
     {
       "asset": "dejavu_sans/'M' (U+004D)",
       "kind": "ttf",
-      "elapsedMs": 136.1,
+      "elapsedMs": 172.3,
       "sdfIou": 0.989,
       "sdfErr": 180,
       "msdfNoEcIou": 1,
@@ -122,7 +122,7 @@
     {
       "asset": "dejavu_sans/'W' (U+0057)",
       "kind": "ttf",
-      "elapsedMs": 136.0,
+      "elapsedMs": 181.6,
       "sdfIou": 0.982314,
       "sdfErr": 196,
       "msdfNoEcIou": 1,
@@ -135,7 +135,7 @@
     {
       "asset": "dejavu_sans/'X' (U+0058)",
       "kind": "ttf",
-      "elapsedMs": 130.9,
+      "elapsedMs": 157.2,
       "sdfIou": 0.9861,
       "sdfErr": 143,
       "msdfNoEcIou": 1,
@@ -148,7 +148,7 @@
     {
       "asset": "dejavu_sans/'#' (U+0023)",
       "kind": "ttf",
-      "elapsedMs": 137.2,
+      "elapsedMs": 173.0,
       "sdfIou": 0.977075,
       "sdfErr": 303,
       "msdfNoEcIou": 0.975181,
@@ -161,7 +161,7 @@
     {
       "asset": "dejavu_sans/'&' (U+0026)",
       "kind": "ttf",
-      "elapsedMs": 156.1,
+      "elapsedMs": 198.3,
       "sdfIou": 0.982888,
       "sdfErr": 207,
       "msdfNoEcIou": 0.885805,
@@ -174,7 +174,7 @@
     {
       "asset": "dejavu_sans/'g' (U+0067)",
       "kind": "ttf",
-      "elapsedMs": 157.5,
+      "elapsedMs": 195.3,
       "sdfIou": 0.985909,
       "sdfErr": 155,
       "msdfNoEcIou": 0.992332,
@@ -187,7 +187,7 @@
     {
       "asset": "dejavu_sans/'É' (U+00C9)",
       "kind": "ttf",
-      "elapsedMs": 130.5,
+      "elapsedMs": 138.1,
       "sdfIou": 0.970985,
       "sdfErr": 217,
       "msdfNoEcIou": 0.995581,
