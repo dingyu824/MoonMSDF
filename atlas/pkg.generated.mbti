@@ -1,0 +1,74 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "dingyu/moonmsdf/atlas"
+
+import {
+  "dingyu/moonmsdf/field",
+  "dingyu/moonmsdf/geom",
+  "dingyu/moonmsdf/image",
+  "dingyu/moonmsdf/shape",
+  "dingyu/moonmsdf/ttf",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn build_atlas(Array[AtlasItem], config? : AtlasConfig, font_metrics? : @ttf.FontMetrics?) -> Result[AtlasResult, @shape.MsdfError]
+
+pub fn build_ttf_atlas(@ttf.TtfFont, Array[Int], glyph_size? : Int, glyph_padding_px? : Double, config? : AtlasConfig) -> Result[AtlasResult, @shape.MsdfError]
+
+// Errors
+
+// Types and methods
+pub(all) struct AtlasConfig {
+  max_width : Int
+  max_height : Int
+  cell_padding : Int
+  power_of_two : Bool
+  mode : @field.FieldMode
+  px_range : Double
+  fill_rule : @shape.FillRule
+  coloring : @field.ColoringStrategy
+  seed : UInt64
+  error_correction : @field.ErrorCorrectionConfig
+  limits : @shape.ResourceLimits
+} derive(Eq, @debug.Debug)
+pub fn AtlasConfig::default() -> Self
+
+pub(all) struct AtlasGlyphEntry {
+  id : String
+  codepoint : Int?
+  advance : Double
+  plane_bounds : @geom.Bounds?
+  atlas_x : Int
+  atlas_y : Int
+  atlas_w : Int
+  atlas_h : Int
+  uv_left : Double
+  uv_top : Double
+  uv_right : Double
+  uv_bottom : Double
+} derive(Eq, @debug.Debug)
+
+pub(all) struct AtlasItem {
+  id : String
+  codepoint : Int?
+  shape : @shape.Shape?
+  advance : Double
+  width : Int
+  height : Int
+  glyph_padding_px : Double
+} derive(Eq, @debug.Debug)
+
+pub(all) struct AtlasResult {
+  bitmap : @image.ByteBitmap
+  mode : @field.FieldMode
+  px_range : Double
+  cell_padding : Int
+  font_metrics : @ttf.FontMetrics?
+  glyphs : Array[AtlasGlyphEntry]
+} derive(Eq, @debug.Debug)
+pub fn AtlasResult::encode_png(Self, limits? : @shape.ResourceLimits) -> Result[Array[Byte], @shape.MsdfError]
+pub fn AtlasResult::to_manifest_json(Self) -> String
+
+// Type aliases
+
+// Traits

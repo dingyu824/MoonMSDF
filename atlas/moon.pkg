@@ -1,0 +1,11 @@
+import {
+  "dingyu/moonmsdf/geom",
+  "dingyu/moonmsdf/shape",
+  "dingyu/moonmsdf/image",
+  "dingyu/moonmsdf/field",
+  "dingyu/moonmsdf/ttf",
+}
+
+import {
+  "moonbitlang/core/json",
+} for "test"
