@@ -1,0 +1,62 @@
+{
+  "milestone": "M1",
+  "cross_target_exact_parity": true,
+  "targets_verified": [
+    "js",
+    "wasm-gc",
+    "native"
+  ],
+  "metrics_32x32_to_256x256": {
+    "sharp_star": {
+      "sdf_iou": 0.9809863339275104,
+      "sdf_err": 224,
+      "msdf_iou": 0.9913139742825513,
+      "msdf_err": 102,
+      "ec_fixed": 72
+    },
+    "lightning_bolt": {
+      "sdf_iou": 0.9851495503032839,
+      "sdf_err": 142,
+      "msdf_iou": 0.9882574963304676,
+      "msdf_err": 112,
+      "ec_fixed": 76
+    },
+    "hollow_square": {
+      "sdf_iou": 0.9982653946227233,
+      "sdf_err": 48,
+      "msdf_iou": 0.999783033195921,
+      "msdf_err": 6,
+      "ec_fixed": 2
+    },
+    "curved_badge": {
+      "sdf_iou": 0.9983469636332,
+      "sdf_err": 38,
+      "msdf_iou": 0.9996519923438316,
+      "msdf_err": 8,
+      "ec_fixed": 0
+    }
+  },
+  "png_verification": {
+    "msdf_16x16_rgb_sha256": "25ce2ef932bfaf0975b0043fdeeaa1cdc8e6a291c6ca519d75123d11cebf1a2f",
+    "msdf_chunks": [
+      "IHDR",
+      "IDAT",
+      "IEND"
+    ],
+    "mtsdf_16x16_rgba_sha256": "1c25bde79c36807dfe1372eb578517c90229070c4fecd37233ed39d8aba8524f",
+    "mtsdf_chunks": [
+      "IHDR",
+      "IDAT",
+      "IEND"
+    ],
+    "pillow_decoded": true,
+    "negative_crc_corruption_caught": true
+  },
+  "independent_python_sdf_cross_check": {
+    "shape": "sharp_star",
+    "grid": "16x16",
+    "max_abs_alpha_diff": 0.001959,
+    "tolerance": 0.005,
+    "passed": true
+  }
+}
