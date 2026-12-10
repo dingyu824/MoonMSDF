@@ -39,8 +39,22 @@ jobs:
           moon build --target ${{ matrix.target }} --deny-warn
           moon test --target ${{ matrix.target }} --deny-warn
 
+      - name: Run all 5 examples (${{ matrix.target }})
+        run: |
+          for ex in 01_primitives 02_svg_icon 03_ttf_glyph 04_atlas_pack 05_sdf_vs_msdf; do
+            moon run "examples/$ex" --target ${{ matrix.target }}
+          done
+
+      - name: JS release CLI & package check
+        if: matrix.target == 'js'
+        run: |
+          moon build --target js --release --deny-warn
+          node tools/moonmsdf_cli.mjs compare --svg testdata/svg/star.svg --size 32 --upscale 8
+          node tools/moonmsdf_cli.mjs compare --ttf testdata/fonts/dejavu_sans_subset.ttf --char "É" --size 32 --upscale 8
+          moon package
+
   windows-native:
-    name: Windows (native)
+    name: Windows (native + js CLI)
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -48,7 +62,7 @@ jobs:
       - name: Setup MSVC
         uses: ilammy/msvc-dev-cmd@v1
 
-      - name: Install pinned MoonBit toolchain
+      - name: Install MoonBit toolchain
         shell: pwsh
         run: |
           irm https://cli.moonbitlang.com/install/powershell.ps1 | iex
@@ -66,4 +80,12 @@ jobs:
           moon build --target native --deny-warn
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           moon test --target native --deny-warn
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Run CLI smoke check (js)
+        shell: pwsh
+        run: |
+          moon build --target js --release --deny-warn
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tools/moonmsdf_cli.mjs compare --ttf testdata/fonts/dejavu_sans_subset.ttf --char "A" --size 32 --upscale 8
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
