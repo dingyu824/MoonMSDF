@@ -7,3 +7,7 @@ import {
   "dingyu/moonmsdf/atlas",
   "moonbitlang/core/json",
 }
+
+options(
+  link: { "js": { "exports": [ "run_job_json" ], "format": "esm" } },
+)
