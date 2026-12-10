@@ -1,0 +1,59 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "dingyu/moonmsdf/ttf"
+
+import {
+  "dingyu/moonmsdf/shape",
+  "moonbitlang/core/debug",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub(all) struct ExtractedGlyph {
+  metrics : GlyphMetrics
+  shape : @shape.Shape?
+  contour_count : Int
+  raw_contours : Array[Array[RawGlyphPoint]]
+} derive(Eq, @debug.Debug)
+
+pub(all) struct FontMetrics {
+  units_per_em : Int
+  num_glyphs : Int
+  ascent : Int
+  descent : Int
+  line_gap : Int
+  x_min : Int
+  y_min : Int
+  x_max : Int
+  y_max : Int
+} derive(Eq, @debug.Debug)
+
+pub(all) struct GlyphMetrics {
+  glyph_id : Int
+  advance_width : Int
+  left_side_bearing : Int
+  units_per_em : Int
+} derive(Eq, @debug.Debug)
+
+pub(all) struct RawGlyphPoint {
+  x : Double
+  y : Double
+  on_curve : Bool
+} derive(Eq, @debug.Debug)
+
+pub struct TtfFont {
+  // private fields
+}
+pub fn TtfFont::font_metrics(Self) -> FontMetrics
+pub fn TtfFont::from_bytes(Array[Byte], limits? : @shape.ResourceLimits) -> Result[Self, @shape.MsdfError]
+pub fn TtfFont::glyph_metrics(Self, Int) -> Result[GlyphMetrics, @shape.MsdfError]
+pub fn TtfFont::load_glyph_by_char(Self, Char, normalize_em? : Bool, orient? : Bool) -> Result[ExtractedGlyph, @shape.MsdfError]
+pub fn TtfFont::load_glyph_by_codepoint(Self, Int, normalize_em? : Bool, orient? : Bool) -> Result[ExtractedGlyph, @shape.MsdfError]
+pub fn TtfFont::load_glyph_by_id(Self, Int, normalize_em? : Bool, orient? : Bool) -> Result[ExtractedGlyph, @shape.MsdfError]
+pub fn TtfFont::lookup_glyph_id(Self, Int) -> Result[Int?, @shape.MsdfError]
+
+// Type aliases
+
+// Traits
