@@ -243,3 +243,57 @@ test "hollow square and 3-level nested island-in-hole achieve near-exact MSDF re
   }
   assert_true(nm.iou > 0.99)
 }
+
+///|
+test "EdgePriority error correction preserves sharp 45-degree corners on arrow_sharp" {
+  let arrow = match
+    @svg.parse_svg_path(
+      "M4 11 H15 L10.5 6.5 L12 5 L19 12 L12 19 L10.5 17.5 L15 13 H4 Z",
+      mirror_y=24.0,
+    ) {
+    Ok(s) => s
+    Err(_) => abort("arrow parse failed")
+  }
+  let cfg = match
+    @field.GeneratorConfig::autoframe(
+      arrow,
+      32,
+      32,
+      px_range=4.0,
+      padding_px=4.0,
+    ) {
+    Ok(c) => c
+    Err(_) => abort("arrow cfg failed")
+  }
+  let sdf = match @field.generate_sdf(arrow, cfg) {
+    Ok(f) => f
+    Err(_) => abort("arrow sdf failed")
+  }
+  let msdf = match @field.generate_msdf(arrow, cfg) {
+    Ok(f) => f
+    Err(_) => abort("arrow msdf failed")
+  }
+  let ref_mask = match
+    @image.render_reference_mask(arrow, cfg.projection, 32, 32, 256, 256) {
+    Ok(m) => m
+    Err(_) => abort("arrow ref failed")
+  }
+  let m_sdf = match
+    @image.evaluate_reconstruction(
+      @image.render_sdf(sdf.bitmap, 256, 256, cfg.px_range).unwrap(),
+      ref_mask,
+    ) {
+    Ok(m) => m
+    Err(_) => abort("eval sdf failed")
+  }
+  let m_msdf = match
+    @image.evaluate_reconstruction(
+      @image.render_msdf(msdf.bitmap, 256, 256, cfg.px_range).unwrap(),
+      ref_mask,
+    ) {
+    Ok(m) => m
+    Err(_) => abort("eval msdf failed")
+  }
+  assert_true(m_msdf.iou > 0.992)
+  assert_true(m_msdf.error_pixels * 2 < m_sdf.error_pixels)
+}

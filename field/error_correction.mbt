@@ -76,15 +76,18 @@ fn has_bilinear_artifact(
     if denom.abs() > 1.0e-12 {
       let t = d0 / denom
       if t > 0.01 && t < 0.99 {
-        let rt = lerp_double(ar, br, t)
-        let gt = lerp_double(ag, bg, t)
-        let bt = lerp_double(ab, bb, t)
-        let mt = @geom.median3(rt, gt, bt)
-        if sign_a == sign_b && (mt > 0.5) != sign_a {
-          false_sign_flip = true
-        }
-        // Check if both crossing channels jump faster than valid distance gradient
-        if (bi - ai).abs() > clash_thresh && (bj - aj).abs() > clash_thresh {
+        let jump_i = (bi - ai).abs()
+        let jump_j = (bj - aj).abs()
+        // Any valid signed distance is 1-Lipschitz (|delta| <= span); only discontinuous
+        // multi-channel Voronoi jumps exceeding `clash_thresh` can be bilinear artifacts.
+        if jump_i > clash_thresh && jump_j > clash_thresh {
+          let rt = lerp_double(ar, br, t)
+          let gt = lerp_double(ag, bg, t)
+          let bt = lerp_double(ab, bb, t)
+          let mt = @geom.median3(rt, gt, bt)
+          if sign_a == sign_b && (mt > 0.5) != sign_a {
+            false_sign_flip = true
+          }
           let lin_med = lerp_double(ma, mb, t)
           if (mt - lin_med).abs() > 0.25 * span {
             steep_clash = true
@@ -277,9 +280,13 @@ pub fn error_correct_msdf(
 
       if must_fix || has_false_flip || has_clash {
         detected += 1
+        let away_from_edge = (ma - 0.5).abs() > 1.5 * span
         let allow_fix = match config.mode {
           Indiscriminate => true
-          EdgePriority => must_fix || has_false_flip || !protected_mask[idx]
+          EdgePriority =>
+            must_fix ||
+            has_false_flip ||
+            (!protected_mask[idx] && away_from_edge && has_clash)
           Disabled => false
         }
         if allow_fix {
