@@ -1,0 +1,242 @@
+{
+  "font": "testdata/fonts/dejavu_sans_subset.ttf",
+  "fontSha256": "a97b0733505f00ef2a4130d2b61bdf12b05baf151dd267f8958bc67eff6bfe98",
+  "unitsPerEm": 2048,
+  "glyphsChecked": 21,
+  "compositeGlyphsChecked": 6,
+  "maxCoordDiffFontUnits": 0.0,
+  "passed": true,
+  "details": [
+    {
+      "char": " ",
+      "codepoint": 32,
+      "glyphName": "space",
+      "isComposite": false,
+      "advanceWidth": 651,
+      "leftSideBearing": 0,
+      "contours": 0,
+      "points": 0,
+      "maxCoordDiff": 0.0
+    },
+    {
+      "char": "A",
+      "codepoint": 65,
+      "glyphName": "A",
+      "isComposite": false,
+      "advanceWidth": 1401,
+      "leftSideBearing": 16,
+      "contours": 2,
+      "points": 11,
+      "maxCoordDiff": 0.0
+    },
+    {
+      "char": "M",
+      "codepoint": 77,
+      "glyphName": "M",
+      "isComposite": false,
+      "advanceWidth": 1767,
+      "leftSideBearing": 201,
+      "contours": 1,
+      "points": 13,
+      "maxCoordDiff": 0.0
+    },
+    {
+      "char": "W",
+      "codepoint": 87,
+      "glyphName": "W",
+      "isComposite": false,
+      "advanceWidth": 2025,
+      "leftSideBearing": 68,
+      "contours": 1,
+      "points": 13,
+      "maxCoordDiff": 0.0
+    },
+    {
+      "char": "V",
+      "codepoint": 86,
+      "glyphName": "V",
+      "isComposite": false,
+      "advanceWidth": 1401,
+      "leftSideBearing": 16,
+      "contours": 1,
+      "points": 7,
+      "maxCoordDiff": 0.0
+    },
+    {
+      "char": "X",
+      "codepoint": 88,
+      "glyphName": "X",
+      "isComposite": false,
+      "advanceWidth": 1403,
+      "leftSideBearing": 61,
+      "contours": 1,
+      "points": 12,
+      "maxCoordDiff": 0.0
+    },
+    {
+      "char": "#",
+      "codepoint": 35,
+      "glyphName": "numbersign",
+      "isComposite": false,
+      "advanceWidth": 1716,
+      "leftSideBearing": 158,
+      "contours": 2,
+      "points": 32,
+      "maxCoordDiff": 0.0
+    },
+    {
+      "char": "&",
+      "codepoint": 38,
+      "glyphName": "ampersand",
+      "isComposite": false,
+      "advanceWidth": 1597,
+      "leftSideBearing": 129,
+      "contours": 2,
+      "points": 49,
+      "maxCoordDiff": 0.0
+    },
+    {
+      "char": "K",
+      "codepoint": 75,
+      "glyphName": "K",
+      "isComposite": false,
+      "advanceWidth": 1343,
+      "leftSideBearing": 201,
+      "contours": 1,
+      "points": 11,
+      "maxCoordDiff": 0.0
+    },
+    {
+      "char": "O",
+      "codepoint": 79,
+      "glyphName": "O",
+      "isComposite": false,
+      "advanceWidth": 1612,
+      "leftSideBearing": 115,
+      "contours": 2,
+      "points": 24,
+      "maxCoordDiff": 0.0
+    },
+    {
+      "char": "B",
+      "codepoint": 66,
+      "glyphName": "B",
+      "isComposite": false,
+      "advanceWidth": 1405,
+      "leftSideBearing": 201,
+      "contours": 3,
+      "points": 33,
+      "maxCoordDiff": 0.0
+    },
+    {
+      "char": "g",
+      "codepoint": 103,
+      "glyphName": "g",
+      "isComposite": false,
+      "advanceWidth": 1300,
+      "leftSideBearing": 113,
+      "contours": 2,
+      "points": 41,
+      "maxCoordDiff": 0.0
+    },
+    {
+      "char": "e",
+      "codepoint": 101,
+      "glyphName": "e",
+      "isComposite": false,
+      "advanceWidth": 1260,
+      "leftSideBearing": 113,
+      "contours": 2,
+      "points": 28,
+      "maxCoordDiff": 0.0
+    },
+    {
+      "char": "@",
+      "codepoint": 64,
+      "glyphName": "at",
+      "isComposite": false,
+      "advanceWidth": 2048,
+      "leftSideBearing": 135,
+      "contours": 2,
+      "points": 77,
+      "maxCoordDiff": 0.0
+    },
+    {
+      "char": "8",
+      "codepoint": 56,
+      "glyphName": "eight",
+      "isComposite": false,
+      "advanceWidth": 1303,
+      "leftSideBearing": 139,
+      "contours": 3,
+      "points": 48,
+      "maxCoordDiff": 0.0
+    },
+    {
+      "char": "Â",
+      "codepoint": 194,
+      "glyphName": "Acircumflex",
+      "isComposite": true,
+      "advanceWidth": 1401,
+      "leftSideBearing": 16,
+      "contours": 3,
+      "points": 18,
+      "maxCoordDiff": 0.0
+    },
+    {
+      "char": "Ä",
+      "codepoint": 196,
+      "glyphName": "Adieresis",
+      "isComposite": true,
+      "advanceWidth": 1401,
+      "leftSideBearing": 16,
+      "contours": 4,
+      "points": 19,
+      "maxCoordDiff": 0.0
+    },
+    {
+      "char": "Ç",
+      "codepoint": 199,
+      "glyphName": "Ccedilla",
+      "isComposite": true,
+      "advanceWidth": 1430,
+      "leftSideBearing": 115,
+      "contours": 2,
+      "points": 46,
+      "maxCoordDiff": 0.0
+    },
+    {
+      "char": "É",
+      "codepoint": 201,
+      "glyphName": "Eacute",
+      "isComposite": true,
+      "advanceWidth": 1294,
+      "leftSideBearing": 201,
+      "contours": 2,
+      "points": 16,
+      "maxCoordDiff": 0.0
+    },
+    {
+      "char": "Ñ",
+      "codepoint": 209,
+      "glyphName": "Ntilde",
+      "isComposite": true,
+      "advanceWidth": 1532,
+      "leftSideBearing": 201,
+      "contours": 2,
+      "points": 40,
+      "maxCoordDiff": 0.0
+    },
+    {
+      "char": "Ü",
+      "codepoint": 220,
+      "glyphName": "Udieresis",
+      "isComposite": true,
+      "advanceWidth": 1499,
+      "leftSideBearing": 178,
+      "contours": 3,
+      "points": 26,
+      "maxCoordDiff": 0.0
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "charset": "ASCII U+0020..U+007E + 6 composite accents (101 glyphs)",
+  "placedGlyphs": 100,
+  "emptyGlyphs": 1,
+  "atlasSize": [
+    342,
+    342
+  ],
+  "mode": "mtsdf",
+  "elapsedMs": 480.0,
+  "png": {
+    "chunks": [
+      "IHDR",
+      "IDAT",
+      "IEND"
+    ],
+    "mode": "RGBA",
+    "size": [
+      342,
+      342
+    ],
+    "bytes": 468301,
+    "sha256": "9ad5ee1642a18ec33d022d8b109467f9300b839e2a634980c6874399adf45454"
+  },
+  "zeroOverlapsVerified": true,
+  "uvRoundtripVerified": true,
+  "overflowRejectedCleanly": true
+}

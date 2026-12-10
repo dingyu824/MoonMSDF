@@ -1,0 +1,24 @@
+{
+  "cliUnicodeAndSpacePathPassed": true,
+  "cliOverwriteProtectionPassed": true,
+  "jsonNestingDepthLimitPassed": true,
+  "gitArchiveConsumer": {
+    "label": "git_archive",
+    "targets": [
+      "js",
+      "wasm-gc",
+      "native"
+    ],
+    "output": "CONSUMER_OK png=852 iou=1"
+  },
+  "moonPackageZipSha256": "ed4bc5f0a4da7c36928fa70412f2decf2e0d205a0641bb2cefb93eedf8a408d7",
+  "moonPackageConsumer": {
+    "label": "moon_package",
+    "targets": [
+      "js",
+      "wasm-gc",
+      "native"
+    ],
+    "output": "CONSUMER_OK png=852 iou=1"
+  }
+}
