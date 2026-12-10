@@ -1,0 +1,19 @@
+{
+  "assets": [
+    {
+      "path": "testdata/fonts/dejavu_sans_subset.ttf",
+      "name": "DejaVu Sans (ASCII + Composite Accents Subset)",
+      "upstream_version": "Version 2.35",
+      "upstream_url": "https://dejavu-fonts.github.io/",
+      "license": "Bitstream Vera / DejaVu Fonts License (see testdata/fonts/LICENSE_DEJAVU.txt)",
+      "extraction": "Subsetted from DejaVuSans.ttf via fontTools.subset keeping U+0020..U+007E and composite glyphs U+00C2, U+00C4, U+00C7, U+00C9, U+00D1, U+00DC with hinting dropped",
+      "sha256": "a97b0733505f00ef2a4130d2b61bdf12b05baf151dd267f8958bc67eff6bfe98"
+    },
+    {
+      "path": "testdata/svg/*.svg",
+      "name": "MoonMSDF Original Geometric & UI SVG Icon Fixtures (6 files)",
+      "license": "MIT (authored for MoonMSDF test corpus)",
+      "notes": "Covers sharp corners, multi-contour holes, cubic Beziers, and W3C SVG elliptical arcs"
+    }
+  ]
+}

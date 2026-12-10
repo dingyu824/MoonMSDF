@@ -1,0 +1,5 @@
+import {
+  "dingyu/moonmsdf" @msdf,
+}
+
+pkgtype(kind: "executable")
