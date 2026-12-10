@@ -2,15 +2,21 @@
 package "dingyu/moonmsdf"
 
 import {
+  "dingyu/moonmsdf/atlas",
   "dingyu/moonmsdf/field",
   "dingyu/moonmsdf/geom",
   "dingyu/moonmsdf/image",
   "dingyu/moonmsdf/shape",
   "dingyu/moonmsdf/svg",
+  "dingyu/moonmsdf/ttf",
 }
 
 // Values
 pub fn autoframe_config(@shape.Shape, Int, Int, px_range? : Double, padding_px? : Double, fill_rule? : @shape.FillRule, overlap_support? : Bool, coloring? : @field.ColoringStrategy, seed? : UInt64, error_correction? : @field.ErrorCorrectionConfig, limits? : @shape.ResourceLimits) -> Result[@field.GeneratorConfig, @shape.MsdfError]
+
+pub fn build_atlas(Array[@atlas.AtlasItem], config? : @atlas.AtlasConfig, font_metrics? : @ttf.FontMetrics?) -> Result[@atlas.AtlasResult, @shape.MsdfError]
+
+pub fn build_ttf_atlas(@ttf.TtfFont, Array[Int], glyph_size? : Int, glyph_padding_px? : Double, config? : @atlas.AtlasConfig) -> Result[@atlas.AtlasResult, @shape.MsdfError]
 
 pub fn color_edges_ink_trap(@shape.Shape, angle_threshold? : Double, seed? : UInt64) -> Result[@shape.Shape, @shape.MsdfError]
 
@@ -28,15 +34,27 @@ pub fn generate_mtsdf_auto(@shape.Shape, Int, Int, px_range? : Double, padding_p
 
 pub fn reconstruct_field(@field.GeneratedField, Int, Int, limits? : @shape.ResourceLimits) -> Result[@image.FloatBitmap, @shape.MsdfError]
 
+pub fn run_job_json(String, limits? : @shape.ResourceLimits) -> String
+
 pub fn shape_from_svg_document(String, flip_y? : Bool, orient? : Bool, limits? : @shape.ResourceLimits) -> Result[@svg.SvgDocument, @shape.MsdfError]
 
 pub fn shape_from_svg_path(String, flip_y? : Bool, mirror_y? : Double, orient? : Bool, limits? : @shape.ResourceLimits) -> Result[@shape.Shape, @shape.MsdfError]
+
+pub fn ttf_from_bytes(Array[Byte], limits? : @shape.ResourceLimits) -> Result[@ttf.TtfFont, @shape.MsdfError]
 
 // Errors
 
 // Types and methods
 
 // Type aliases
+pub using @atlas {type AtlasConfig}
+
+pub using @atlas {type AtlasGlyphEntry}
+
+pub using @atlas {type AtlasItem}
+
+pub using @atlas {type AtlasResult}
+
 pub using @geom {type Bounds}
 
 pub using @image {type ByteBitmap}
@@ -57,15 +75,21 @@ pub using @field {type ErrorCorrectionMode}
 
 pub using @field {type ErrorCorrectionStats}
 
+pub using @ttf {type ExtractedGlyph}
+
 pub using @field {type FieldMode}
 
 pub using @shape {type FillRule}
 
 pub using @image {type FloatBitmap}
 
+pub using @ttf {type FontMetrics}
+
 pub using @field {type GeneratedField}
 
 pub using @field {type GeneratorConfig}
+
+pub using @ttf {type GlyphMetrics}
 
 pub using @shape {type MsdfError}
 
@@ -82,6 +106,8 @@ pub using @shape {type ShapeBuilder}
 pub using @geom {type SignedDistance}
 
 pub using @svg {type SvgDocument}
+
+pub using @ttf {type TtfFont}
 
 pub using @geom {type Vec2}
 

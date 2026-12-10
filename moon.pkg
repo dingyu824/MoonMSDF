@@ -2,7 +2,10 @@ import {
   "dingyu/moonmsdf/geom",
   "dingyu/moonmsdf/shape",
   "dingyu/moonmsdf/svg",
+  "dingyu/moonmsdf/ttf",
   "dingyu/moonmsdf/coloring",
   "dingyu/moonmsdf/image",
   "dingyu/moonmsdf/field",
+  "dingyu/moonmsdf/atlas",
+  "dingyu/moonmsdf/exchange",
 }

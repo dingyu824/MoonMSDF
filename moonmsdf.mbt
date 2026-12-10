@@ -278,3 +278,74 @@ pub fn evaluate_field_accuracy(
   }
   @image.evaluate_reconstruction(rec, ref_mask)
 }
+
+///|
+pub type TtfFont = @ttf.TtfFont
+
+///|
+pub type FontMetrics = @ttf.FontMetrics
+
+///|
+pub type GlyphMetrics = @ttf.GlyphMetrics
+
+///|
+pub type ExtractedGlyph = @ttf.ExtractedGlyph
+
+///|
+pub type AtlasItem = @atlas.AtlasItem
+
+///|
+pub type AtlasConfig = @atlas.AtlasConfig
+
+///|
+pub type AtlasGlyphEntry = @atlas.AtlasGlyphEntry
+
+///|
+pub type AtlasResult = @atlas.AtlasResult
+
+///|
+/// Parses a read-only TrueType (`.ttf` `glyf`) binary font buffer.
+pub fn ttf_from_bytes(
+  data : Array[Byte],
+  limits? : ResourceLimits = @shape.ResourceLimits::default(),
+) -> Result[TtfFont, MsdfError] {
+  @ttf.TtfFont::from_bytes(data, limits~)
+}
+
+///|
+/// Packs and generates a multi-glyph distance field atlas from arbitrary shapes.
+pub fn build_atlas(
+  items : Array[AtlasItem],
+  config? : AtlasConfig = @atlas.AtlasConfig::default(),
+  font_metrics? : FontMetrics? = None,
+) -> Result[AtlasResult, MsdfError] {
+  @atlas.build_atlas(items, config~, font_metrics~)
+}
+
+///|
+/// Builds a multi-glyph distance field atlas directly from a `TtfFont` and codepoint list.
+pub fn build_ttf_atlas(
+  font : TtfFont,
+  codepoints : Array[Int],
+  glyph_size? : Int = 32,
+  glyph_padding_px? : Double = 3.0,
+  config? : AtlasConfig = @atlas.AtlasConfig::default(),
+) -> Result[AtlasResult, MsdfError] {
+  @atlas.build_ttf_atlas(
+    font,
+    codepoints,
+    glyph_size~,
+    glyph_padding_px~,
+    config~,
+  )
+}
+
+///|
+/// Runs a structured JSON job (`single`, `compare`, `atlas`, or `inspect_ttf`)
+/// with resource budget enforcement.
+pub fn run_job_json(
+  input : String,
+  limits? : ResourceLimits = @shape.ResourceLimits::default(),
+) -> String {
+  @exchange.run_job_json(input, limits~)
+}

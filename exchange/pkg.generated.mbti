@@ -1,0 +1,17 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "dingyu/moonmsdf/exchange"
+
+import {
+  "dingyu/moonmsdf/shape",
+}
+
+// Values
+pub fn run_job_json(String, limits? : @shape.ResourceLimits) -> String
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits
