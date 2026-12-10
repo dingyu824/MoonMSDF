@@ -1,0 +1,26 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "dingyu/moonmsdf/svg"
+
+import {
+  "dingyu/moonmsdf/geom",
+  "dingyu/moonmsdf/shape",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn parse_svg_document(String, flip_y? : Bool, orient? : Bool, limits? : @shape.ResourceLimits) -> Result[SvgDocument, @shape.MsdfError]
+
+pub fn parse_svg_path(String, flip_y? : Bool, mirror_y? : Double, orient? : Bool, limits? : @shape.ResourceLimits) -> Result[@shape.Shape, @shape.MsdfError]
+
+// Errors
+
+// Types and methods
+pub(all) struct SvgDocument {
+  shape : @shape.Shape
+  view_box : @geom.Bounds?
+  path_count : Int
+} derive(Eq, @debug.Debug)
+
+// Type aliases
+
+// Traits

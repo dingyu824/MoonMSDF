@@ -1,0 +1,134 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "dingyu/moonmsdf/shape"
+
+import {
+  "dingyu/moonmsdf/geom",
+  "moonbitlang/core/debug",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub(all) struct Contour {
+  edges : Array[EdgeSegment]
+} derive(Eq, @debug.Debug)
+pub fn Contour::bounds(Self) -> @geom.Bounds?
+pub fn Contour::new(Array[EdgeSegment]) -> Self
+pub fn Contour::reverse(Self) -> Self
+pub fn Contour::signed_area(Self) -> Double
+pub fn Contour::winding(Self) -> Int
+
+pub(all) enum EdgeColor {
+  Black
+  Red
+  Green
+  Yellow
+  Blue
+  Magenta
+  Cyan
+  White
+} derive(Eq, @debug.Debug)
+pub fn EdgeColor::bit_and(Self, Self) -> Self
+pub fn EdgeColor::bit_or(Self, Self) -> Self
+pub fn EdgeColor::bit_xor(Self, Self) -> Self
+pub fn EdgeColor::from_bits(Int) -> Self
+pub fn EdgeColor::has_blue(Self) -> Bool
+pub fn EdgeColor::has_green(Self) -> Bool
+pub fn EdgeColor::has_red(Self) -> Bool
+pub fn EdgeColor::to_bits(Self) -> Int
+
+pub(all) enum EdgeSegment {
+  Linear(p0~ : @geom.Vec2, p1~ : @geom.Vec2, color~ : EdgeColor)
+  Quadratic(p0~ : @geom.Vec2, p1~ : @geom.Vec2, p2~ : @geom.Vec2, color~ : EdgeColor)
+  Cubic(p0~ : @geom.Vec2, p1~ : @geom.Vec2, p2~ : @geom.Vec2, p3~ : @geom.Vec2, color~ : EdgeColor)
+} derive(Eq, @debug.Debug)
+pub fn EdgeSegment::bounds(Self) -> @geom.Bounds
+pub fn EdgeSegment::color(Self) -> EdgeColor
+pub fn EdgeSegment::cubic(@geom.Vec2, @geom.Vec2, @geom.Vec2, @geom.Vec2, color? : EdgeColor) -> Self
+pub fn EdgeSegment::direction(Self, Double) -> @geom.Vec2
+pub fn EdgeSegment::end_point(Self) -> @geom.Vec2
+pub fn EdgeSegment::is_degenerate(Self) -> Bool
+pub fn EdgeSegment::is_finite(Self) -> Bool
+pub fn EdgeSegment::linear(@geom.Vec2, @geom.Vec2, color? : EdgeColor) -> Self
+pub fn EdgeSegment::point(Self, Double) -> @geom.Vec2
+pub fn EdgeSegment::pseudo_distance(Self, @geom.Vec2, @geom.CurveDistanceResult) -> Double
+pub fn EdgeSegment::quadratic(@geom.Vec2, @geom.Vec2, @geom.Vec2, color? : EdgeColor) -> Self
+pub fn EdgeSegment::reverse(Self) -> Self
+pub fn EdgeSegment::scanline_intersections(Self, Double) -> Array[ScanlineCrossing]
+pub fn EdgeSegment::signed_distance(Self, @geom.Vec2) -> @geom.CurveDistanceResult
+pub fn EdgeSegment::split_in_thirds(Self) -> (Self, Self, Self)
+pub fn EdgeSegment::start_point(Self) -> @geom.Vec2
+pub fn EdgeSegment::with_color(Self, EdgeColor) -> Self
+
+pub(all) enum FillRule {
+  NonZero
+  EvenOdd
+} derive(Eq, @debug.Debug)
+
+pub(all) enum MsdfError {
+  NonFiniteValue(String)
+  InvalidSvg(String)
+  InvalidTtf(String)
+  UnsupportedOutlineFormat(String)
+  GlyphNotFound(Int)
+  EmptyShape
+  InvalidConfig(String)
+  InvalidBitmap(String)
+  BudgetExceeded(String)
+  AtlasOverflow(String)
+  CompositeDepthExceeded(Int)
+} derive(Eq, @debug.Debug)
+
+pub(all) struct ResourceLimits {
+  max_input_bytes : Int
+  max_contours : Int
+  max_edges : Int
+  max_composite_depth : Int
+  max_bitmap_pixels : Int
+} derive(Eq, @debug.Debug)
+pub fn ResourceLimits::check_bitmap_size(Self, Int, Int) -> Result[Int, MsdfError]
+pub fn ResourceLimits::default() -> Self
+pub fn ResourceLimits::validate(Self) -> Result[Unit, MsdfError]
+
+pub(all) struct ScanlineCrossing {
+  x : Double
+  direction : Int
+} derive(Eq, @debug.Debug)
+
+pub(all) struct Shape {
+  contours : Array[Contour]
+  y_axis_up : Bool
+} derive(Eq, @debug.Debug)
+pub fn Shape::bounds(Self) -> @geom.Bounds?
+pub fn Shape::contains_point(Self, @geom.Vec2, fill_rule? : FillRule) -> Bool
+pub fn Shape::edge_count(Self) -> Int
+pub fn Shape::flip_y(Self, mirror_y? : Double) -> Self
+pub fn Shape::new(Array[Contour], y_axis_up? : Bool) -> Self
+pub fn Shape::normalize(Self) -> Self
+pub fn Shape::orient_contours(Self) -> Self
+pub fn Shape::scanline_crossings(Self, Double) -> Array[ScanlineCrossing]
+pub fn Shape::validate(Self, limits? : ResourceLimits) -> Result[Unit, MsdfError]
+pub fn Shape::winding_at(Self, @geom.Vec2) -> Int
+
+pub struct ShapeBuilder {
+  contours : Array[Contour]
+  mut current : Array[EdgeSegment]
+  mut start : @geom.Vec2?
+  mut cursor : @geom.Vec2?
+  mut has_error : MsdfError?
+  limits : ResourceLimits
+  mut total_edges : Int
+}
+pub fn ShapeBuilder::build(Self, y_axis_up? : Bool) -> Result[Shape, MsdfError]
+pub fn ShapeBuilder::close(Self) -> Self
+pub fn ShapeBuilder::cubic_to(Self, Double, Double, Double, Double, Double, Double) -> Self
+pub fn ShapeBuilder::line_to(Self, Double, Double) -> Self
+pub fn ShapeBuilder::move_to(Self, Double, Double) -> Self
+pub fn ShapeBuilder::new(limits? : ResourceLimits) -> Self
+pub fn ShapeBuilder::quad_to(Self, Double, Double, Double, Double) -> Self
+
+// Type aliases
+
+// Traits

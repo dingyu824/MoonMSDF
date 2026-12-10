@@ -1,0 +1,112 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "dingyu/moonmsdf/geom"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn clamp(Double, Double, Double) -> Double
+
+pub fn cubic_signed_distance(Vec2, Vec2, Vec2, Vec2, Vec2) -> CurveDistanceResult
+
+pub fn cubic_tangent_at(Vec2, Vec2, Vec2, Vec2, Double) -> Vec2
+
+pub fn deriv_cubic(Vec2, Vec2, Vec2, Vec2, Double) -> Vec2
+
+pub fn deriv_quadratic(Vec2, Vec2, Vec2, Double) -> Vec2
+
+pub fn eval_cubic(Vec2, Vec2, Vec2, Vec2, Double) -> Vec2
+
+pub fn eval_linear(Vec2, Vec2, Double) -> Vec2
+
+pub fn eval_quadratic(Vec2, Vec2, Vec2, Double) -> Vec2
+
+pub fn is_finite_double(Double) -> Bool
+
+pub fn linear_signed_distance(Vec2, Vec2, Vec2) -> CurveDistanceResult
+
+pub fn median3(Double, Double, Double) -> Double
+
+pub fn quadratic_signed_distance(Vec2, Vec2, Vec2, Vec2) -> CurveDistanceResult
+
+pub fn quadratic_tangent_at(Vec2, Vec2, Vec2, Double) -> Vec2
+
+pub fn sign_nonzero(Double) -> Double
+
+pub fn solve_cubic(Double, Double, Double, Double) -> Array[Double]
+
+pub fn solve_cubic_normed(Double, Double, Double) -> Array[Double]
+
+pub fn solve_quadratic(Double, Double, Double) -> Array[Double]
+
+pub fn to_pseudo_distance(CurveDistanceResult, Vec2, Vec2, Vec2, Vec2, Vec2) -> Double
+
+// Errors
+
+// Types and methods
+pub(all) struct Bounds {
+  left : Double
+  bottom : Double
+  right : Double
+  top : Double
+} derive(Eq, @debug.Debug)
+pub fn Bounds::height(Self) -> Double
+pub fn Bounds::include_point(Self, Vec2) -> Self
+pub fn Bounds::new(Double, Double, Double, Double) -> Self
+pub fn Bounds::union(Self, Self) -> Self
+pub fn Bounds::width(Self) -> Double
+
+pub(all) struct CurveDistanceResult {
+  signed : SignedDistance
+  param : Double
+} derive(Eq, @debug.Debug)
+
+pub(all) struct DistanceRange {
+  lower : Double
+  upper : Double
+} derive(Eq, @debug.Debug)
+pub fn DistanceRange::from_px_range(Double, Vec2) -> Self
+pub fn DistanceRange::map(Self, Double) -> Double
+pub fn DistanceRange::symmetric(Double) -> Self
+pub fn DistanceRange::width(Self) -> Double
+
+pub(all) struct Projection {
+  scale : Vec2
+  translate : Vec2
+} derive(Eq, @debug.Debug)
+pub fn Projection::autoframe(Bounds, Int, Int, Double) -> Self
+pub fn Projection::new(Vec2, Vec2) -> Self
+pub fn Projection::project(Self, Vec2) -> Vec2
+pub fn Projection::unproject(Self, Vec2) -> Vec2
+
+pub(all) struct SignedDistance {
+  distance : Double
+  orthogonality : Double
+} derive(Eq, @debug.Debug)
+pub fn SignedDistance::infinite() -> Self
+pub fn SignedDistance::is_closer_than(Self, Self) -> Bool
+pub fn SignedDistance::new(Double, Double) -> Self
+
+pub(all) struct Vec2 {
+  x : Double
+  y : Double
+} derive(Eq, @debug.Debug)
+pub fn Vec2::add(Self, Self) -> Self
+pub fn Vec2::cross(Self, Self) -> Double
+pub fn Vec2::distance_to(Self, Self) -> Double
+pub fn Vec2::dot(Self, Self) -> Double
+pub fn Vec2::is_finite(Self) -> Bool
+pub fn Vec2::length(Self) -> Double
+pub fn Vec2::length_sq(Self) -> Double
+pub fn Vec2::lerp(Self, Self, Double) -> Self
+pub fn Vec2::neg(Self) -> Self
+pub fn Vec2::new(Double, Double) -> Self
+pub fn Vec2::normalize(Self, allow_zero? : Bool) -> Self
+pub fn Vec2::scale(Self, Double) -> Self
+pub fn Vec2::sub(Self, Self) -> Self
+pub fn Vec2::zero() -> Self
+
+// Type aliases
+
+// Traits
