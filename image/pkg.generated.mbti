@@ -1,0 +1,71 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "dingyu/moonmsdf/image"
+
+import {
+  "dingyu/moonmsdf/geom",
+  "dingyu/moonmsdf/shape",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn encode_png(ByteBitmap, limits? : @shape.ResourceLimits) -> Result[Array[Byte], @shape.MsdfError]
+
+pub fn encode_pnm(ByteBitmap) -> Result[Array[Byte], @shape.MsdfError]
+
+pub fn evaluate_reconstruction(FloatBitmap, FloatBitmap, threshold? : Double) -> Result[ReconstructionMetrics, @shape.MsdfError]
+
+pub fn float_to_unorm8(Double) -> Byte
+
+pub fn render_msdf(FloatBitmap, Int, Int, Double, limits? : @shape.ResourceLimits) -> Result[FloatBitmap, @shape.MsdfError]
+
+pub fn render_reference_mask(@shape.Shape, @geom.Projection, Int, Int, Int, Int, fill_rule? : @shape.FillRule, limits? : @shape.ResourceLimits) -> Result[FloatBitmap, @shape.MsdfError]
+
+pub fn render_sdf(FloatBitmap, Int, Int, Double, limits? : @shape.ResourceLimits) -> Result[FloatBitmap, @shape.MsdfError]
+
+pub fn sample_bilinear(FloatBitmap, Double, Double, Int) -> Double
+
+// Errors
+
+// Types and methods
+pub(all) struct ByteBitmap {
+  width : Int
+  height : Int
+  channels : Int
+  data : Array[Byte]
+} derive(Eq, @debug.Debug)
+pub fn ByteBitmap::blit(Self, Self, Int, Int) -> Result[Unit, @shape.MsdfError]
+pub fn ByteBitmap::get(Self, Int, Int, Int) -> Byte
+pub fn ByteBitmap::new(Int, Int, Int, fill? : Byte, limits? : @shape.ResourceLimits) -> Result[Self, @shape.MsdfError]
+pub fn ByteBitmap::set(Self, Int, Int, Int, Byte) -> Unit
+
+pub(all) struct FloatBitmap {
+  width : Int
+  height : Int
+  channels : Int
+  data : Array[Double]
+} derive(Eq, @debug.Debug)
+pub fn FloatBitmap::clone(Self) -> Self
+pub fn FloatBitmap::get(Self, Int, Int, Int) -> Double
+pub fn FloatBitmap::index(Self, Int, Int, Int) -> Int
+pub fn FloatBitmap::new(Int, Int, Int, fill? : Double, limits? : @shape.ResourceLimits) -> Result[Self, @shape.MsdfError]
+pub fn FloatBitmap::set(Self, Int, Int, Int, Double) -> Unit
+pub fn FloatBitmap::set_rgb(Self, Int, Int, Double, Double, Double) -> Unit
+pub fn FloatBitmap::set_rgba(Self, Int, Int, Double, Double, Double, Double) -> Unit
+pub fn FloatBitmap::to_byte_bitmap(Self) -> ByteBitmap
+
+pub(all) struct ReconstructionMetrics {
+  total_pixels : Int
+  intersection : Int
+  union_pixels : Int
+  error_pixels : Int
+  false_positives : Int
+  false_negatives : Int
+  iou : Double
+  dice : Double
+  error_rate : Double
+  mean_abs_error : Double
+} derive(Eq, @debug.Debug)
+
+// Type aliases
+
+// Traits

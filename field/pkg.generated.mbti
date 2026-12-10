@@ -1,0 +1,83 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "dingyu/moonmsdf/field"
+
+import {
+  "dingyu/moonmsdf/geom",
+  "dingyu/moonmsdf/image",
+  "dingyu/moonmsdf/shape",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn error_correct_msdf(@image.FloatBitmap, Double, config? : ErrorCorrectionConfig, true_sdf? : @image.FloatBitmap?) -> Result[(@image.FloatBitmap, ErrorCorrectionStats), @shape.MsdfError]
+
+pub fn generate(@shape.Shape, FieldMode, GeneratorConfig) -> Result[GeneratedField, @shape.MsdfError]
+
+pub fn generate_msdf(@shape.Shape, GeneratorConfig) -> Result[GeneratedField, @shape.MsdfError]
+
+pub fn generate_mtsdf(@shape.Shape, GeneratorConfig) -> Result[GeneratedField, @shape.MsdfError]
+
+pub fn generate_psdf(@shape.Shape, GeneratorConfig) -> Result[GeneratedField, @shape.MsdfError]
+
+pub fn generate_sdf(@shape.Shape, GeneratorConfig) -> Result[GeneratedField, @shape.MsdfError]
+
+// Errors
+
+// Types and methods
+pub(all) enum ColoringStrategy {
+  Simple
+  InkTrap
+} derive(Eq, @debug.Debug)
+
+pub(all) struct ErrorCorrectionConfig {
+  mode : ErrorCorrectionMode
+  min_deviation_ratio : Double
+  min_improve_ratio : Double
+} derive(Eq, @debug.Debug)
+pub fn ErrorCorrectionConfig::default() -> Self
+
+pub(all) enum ErrorCorrectionMode {
+  Disabled
+  EdgePriority
+  Indiscriminate
+} derive(Eq, @debug.Debug)
+
+pub(all) struct ErrorCorrectionStats {
+  protected_pixels : Int
+  artifacts_detected : Int
+  corrected_pixels : Int
+} derive(Eq, @debug.Debug)
+
+pub(all) enum FieldMode {
+  Sdf
+  Psdf
+  Msdf
+  Mtsdf
+} derive(Eq, @debug.Debug)
+
+pub(all) struct GeneratedField {
+  bitmap : @image.FloatBitmap
+  projection : @geom.Projection
+  px_range : Double
+  error_correction_stats : ErrorCorrectionStats
+} derive(Eq, @debug.Debug)
+
+pub(all) struct GeneratorConfig {
+  width : Int
+  height : Int
+  projection : @geom.Projection
+  px_range : Double
+  fill_rule : @shape.FillRule
+  overlap_support : Bool
+  auto_color : Bool
+  coloring : ColoringStrategy
+  angle_threshold : Double
+  seed : UInt64
+  error_correction : ErrorCorrectionConfig
+  limits : @shape.ResourceLimits
+} derive(Eq, @debug.Debug)
+pub fn GeneratorConfig::autoframe(@shape.Shape, Int, Int, px_range? : Double, padding_px? : Double, fill_rule? : @shape.FillRule, overlap_support? : Bool, coloring? : ColoringStrategy, seed? : UInt64, error_correction? : ErrorCorrectionConfig, limits? : @shape.ResourceLimits) -> Result[Self, @shape.MsdfError]
+
+// Type aliases
+
+// Traits

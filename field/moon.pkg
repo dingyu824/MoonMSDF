@@ -1,0 +1,10 @@
+import {
+  "dingyu/moonmsdf/geom",
+  "dingyu/moonmsdf/shape",
+  "dingyu/moonmsdf/coloring",
+  "dingyu/moonmsdf/image",
+}
+
+import {
+  "dingyu/moonmsdf/svg",
+} for "test"

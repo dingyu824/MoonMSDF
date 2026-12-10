@@ -1,0 +1,24 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "dingyu/moonmsdf/coloring"
+
+import {
+  "dingyu/moonmsdf/geom",
+  "dingyu/moonmsdf/shape",
+}
+
+// Values
+pub fn edge_color_ink_trap(@shape.Shape, angle_threshold? : Double, seed? : UInt64) -> Result[@shape.Shape, @shape.MsdfError]
+
+pub fn edge_color_simple(@shape.Shape, angle_threshold? : Double, seed? : UInt64) -> Result[@shape.Shape, @shape.MsdfError]
+
+pub fn is_colored(@shape.Shape) -> Bool
+
+pub fn is_corner(@geom.Vec2, @geom.Vec2, Double) -> Bool
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits
