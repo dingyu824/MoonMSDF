@@ -75,3 +75,32 @@ test "parse svg path rejects invalid syntax and budget overflow" {
     is Err(BudgetExceeded(_)),
   )
 }
+
+///|
+test "parse svg handles scientific notation, packed signs/decimals, rotated arcs, and comment-only docs" {
+  // Packed signs and leading decimals + scientific notation
+  let compact = @svg.parse_svg_path("M.5.5L1.5.5L1.5 1.5L.5 1.5Z").unwrap()
+  let cb = compact.bounds().unwrap()
+  assert_true((cb.width() - 1.0).abs() < 1.0e-12)
+  assert_true((cb.height() - 1.0).abs() < 1.0e-12)
+
+  let sci = @svg.parse_svg_path("M0 0L1e1 0 1e1 5E0 0 5e0Z").unwrap()
+  let sb = sci.bounds().unwrap()
+  assert_true((sb.width() - 10.0).abs() < 1.0e-12)
+  assert_true((sb.height() - 5.0).abs() < 1.0e-12)
+
+  let neg_pack = @svg.parse_svg_path("M0 0L10-5-5 10Z").unwrap()
+  assert_eq(neg_pack.contours[0].edges.length(), 3)
+
+  // Rotated elliptical arc (45 deg) across all 4 flag combinations
+  for flags in ["0 0", "0 1", "1 0", "1 1"] {
+    let d = "M0 0 A10 5 45 \{flags} 12 4 L0 10 Z"
+    assert_true(@svg.parse_svg_path(d) is Ok(_))
+  }
+
+  // Comment-only or empty SVG rejected cleanly
+  assert_true(
+    @svg.parse_svg_document("<svg><!-- <path d=\"M0 0 H10 V10 Z\"/> --></svg>")
+    is Err(InvalidSvg(_)),
+  )
+}

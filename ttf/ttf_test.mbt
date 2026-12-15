@@ -254,3 +254,164 @@ test "ttf parser rejects OTF/CFF, WOFF, truncated buffers, and composite depth o
     is Err(BudgetExceeded(_)),
   )
 }
+
+///|
+test "ttf parser handles cmap format 12, short loca, monospace hmtx, all-off-curve contour, and cycle overflow" {
+  // Build font with:
+  // - indexToLocFormat = 0 (short u16 * 2)
+  // - numberOfHMetrics = 1 (monospace trailing LSBs for gid 1, 2, 3)
+  // - cmap Format 12 mapping U+1F600 (128512) -> gid 1, U+1F601 -> gid 2
+  // - gid 1: all-off-curve 4-point oval using REPEAT_FLAG (0x08) & short 1-byte deltas
+  // - gid 2: self-referencing composite glyph (triggers CompositeDepthExceeded)
+  let head = Array::make(54, b'\x00')
+  head[18] = ((1000 >> 8) & 0xFF).to_byte()
+  head[19] = (1000 & 0xFF).to_byte()
+  // indexToLocFormat = 0 (bytes 50..51 already 0)
+
+  let maxp : Array[Byte] = []
+  push_u32_be(maxp, 0x00010000U)
+  push_u16_be(maxp, 3)
+
+  let hhea = Array::make(36, b'\x00')
+  hhea[4] = ((800 >> 8) & 0xFF).to_byte()
+  hhea[5] = (800 & 0xFF).to_byte()
+  hhea[35] = b'\x01' // numberOfHMetrics = 1
+
+  // hmtx: 1 full hMetric (adv=600, lsb=10) + 2 trailing lsb (25, -15)
+  let hmtx : Array[Byte] = []
+  push_u16_be(hmtx, 600)
+  push_u16_be(hmtx, 10)
+  push_u16_be(hmtx, 25)
+  push_u16_be(hmtx, -15 & 0xFFFF)
+
+  // gid 1: 4 off-curve points (0,0), (200,0), (200,200), (0,200) -> all on_curve = 0
+  // Use REPEAT_FLAG: flag = 0x08 (off-curve + repeat), count = 3 -> 4 copies
+  let g1 : Array[Byte] = []
+  push_u16_be(g1, 1)
+  push_u16_be(g1, 0)
+  push_u16_be(g1, 0)
+  push_u16_be(g1, 200)
+  push_u16_be(g1, 200)
+  push_u16_be(g1, 3) // endPts = 3 (4 points)
+  push_u16_be(g1, 0) // instrLen = 0
+  g1.push(b'\x08') // repeat flag, 16-bit deltas, off-curve
+  g1.push(b'\x03') // repeat 3 more times (total 4)
+  // X deltas: 0, +200, 0, -200
+  push_u16_be(g1, 0)
+  push_u16_be(g1, 200)
+  push_u16_be(g1, 0)
+  push_u16_be(g1, -200 & 0xFFFF)
+  // Y deltas: 0, 0, +200, 0
+  push_u16_be(g1, 0)
+  push_u16_be(g1, 0)
+  push_u16_be(g1, 200)
+  push_u16_be(g1, 0)
+  if (g1.length() & 1) != 0 {
+    g1.push(b'\x00')
+  }
+
+  // gid 2: composite referencing itself (gid 2) -> infinite recursion caught by depth guard
+  let g2 : Array[Byte] = []
+  push_u16_be(g2, 0xFFFF)
+  push_u16_be(g2, 0)
+  push_u16_be(g2, 0)
+  push_u16_be(g2, 100)
+  push_u16_be(g2, 100)
+  push_u16_be(g2, 0x0002) // ARGS_ARE_XY_VALUES (i8)
+  push_u16_be(g2, 2) // self gid = 2
+  g2.push(b'\x00')
+  g2.push(b'\x00')
+  if (g2.length() & 1) != 0 {
+    g2.push(b'\x00')
+  }
+
+  let glyf : Array[Byte] = []
+  for b in g1 {
+    glyf.push(b)
+  }
+  let g2_off = glyf.length()
+  for b in g2 {
+    glyf.push(b)
+  }
+  let g_end = glyf.length()
+
+  // short loca (offsets divided by 2)
+  let loca : Array[Byte] = []
+  push_u16_be(loca, 0)
+  push_u16_be(loca, 0)
+  push_u16_be(loca, g2_off / 2)
+  push_u16_be(loca, g_end / 2)
+
+  // cmap Format 12: platform 3, encoding 10, 1 group [0x1F600..0x1F601] -> startGlyphID 1
+  let cmap : Array[Byte] = []
+  push_u16_be(cmap, 0)
+  push_u16_be(cmap, 1)
+  push_u16_be(cmap, 3)
+  push_u16_be(cmap, 10)
+  push_u32_be(cmap, 12U)
+  push_u16_be(cmap, 12) // format
+  push_u16_be(cmap, 0) // reserved
+  push_u32_be(cmap, 28U) // length = 16 + 12
+  push_u32_be(cmap, 0U) // language
+  push_u32_be(cmap, 1U) // numGroups
+  push_u32_be(cmap, 0x1F600U)
+  push_u32_be(cmap, 0x1F601U)
+  push_u32_be(cmap, 1U)
+
+  let tables : Array[(String, Array[Byte])] = [
+    ("cmap", cmap),
+    ("glyf", glyf),
+    ("head", head),
+    ("hhea", hhea),
+    ("hmtx", hmtx),
+    ("loca", loca),
+    ("maxp", maxp),
+  ]
+  let out : Array[Byte] = []
+  push_u32_be(out, 0x00010000U)
+  push_u16_be(out, tables.length())
+  push_u16_be(out, 64)
+  push_u16_be(out, 2)
+  push_u16_be(out, 48)
+  let mut cur_off = 12 + tables.length() * 16
+  for entry in tables {
+    push_tag(out, entry.0)
+    push_u32_be(out, 0U)
+    push_u32_be(out, cur_off.reinterpret_as_uint())
+    push_u32_be(out, entry.1.length().reinterpret_as_uint())
+    cur_off += entry.1.length()
+  }
+  for entry in tables {
+    for b in entry.1 {
+      out.push(b)
+    }
+  }
+
+  let font = match @ttf.TtfFont::from_bytes(out) {
+    Ok(f) => f
+    Err(_) => abort("format12 ttf parse failed")
+  }
+  // Verify monospace trailing hmtx & all-off-curve 4-segment quadratic expansion
+  let g_smile = match font.load_glyph_by_codepoint(0x1F600) {
+    Ok(g) => g
+    Err(_) => abort("load U+1F600 failed")
+  }
+  assert_eq(g_smile.metrics.glyph_id, 1)
+  assert_eq(g_smile.metrics.advance_width, 600)
+  assert_eq(g_smile.metrics.left_side_bearing, 25)
+  let sh = g_smile.shape.unwrap()
+  assert_eq(sh.contours.length(), 1)
+  assert_eq(sh.contours[0].edges.length(), 4)
+  assert_true(sh.contains_point(@geom.Vec2::new(0.1, 0.1)))
+
+  // Verify second glyph trailing negative LSB and composite cycle guard
+  let m2 = match font.glyph_metrics(2) {
+    Ok(m) => m
+    Err(_) => abort("metrics 2 failed")
+  }
+  assert_eq(m2.advance_width, 600)
+  assert_eq(m2.left_side_bearing, -15)
+  assert_true(
+    font.load_glyph_by_codepoint(0x1F601) is Err(CompositeDepthExceeded(_)),
+  )
+}

@@ -297,3 +297,90 @@ test "EdgePriority error correction preserves sharp 45-degree corners on arrow_s
   assert_true(m_msdf.iou > 0.992)
   assert_true(m_msdf.error_pixels * 2 < m_sdf.error_pixels)
 }
+
+///|
+test "PSDF, MTSDF alpha parity, EvenOdd vs NonZero fill rule, and invalid config rejection" {
+  // Overlapping '+' bars: center is INSIDE under NonZero, OUTSIDE under EvenOdd
+  let plus = match
+    @shape.ShapeBuilder::new()
+    .move_to(0.0, 4.0)
+    .line_to(10.0, 4.0)
+    .line_to(10.0, 6.0)
+    .line_to(0.0, 6.0)
+    .close()
+    .move_to(4.0, 0.0)
+    .line_to(6.0, 0.0)
+    .line_to(6.0, 10.0)
+    .line_to(4.0, 10.0)
+    .close()
+    .build() {
+    Ok(s) => s
+    Err(_) => abort("plus failed")
+  }
+  let cfg_nz = @field.GeneratorConfig::autoframe(
+    plus,
+    25,
+    25,
+    px_range=4.0,
+    padding_px=2.0,
+    fill_rule=@shape.NonZero,
+  ).unwrap()
+  let cfg_eo = @field.GeneratorConfig::autoframe(
+    plus,
+    25,
+    25,
+    px_range=4.0,
+    padding_px=2.0,
+    fill_rule=@shape.EvenOdd,
+  ).unwrap()
+  let sdf_nz = @field.generate_sdf(plus, cfg_nz).unwrap()
+  let sdf_eo = @field.generate_sdf(plus, cfg_eo).unwrap()
+  assert_true(sdf_nz.bitmap.get(12, 12, 0) > 0.5)
+  assert_true(sdf_eo.bitmap.get(12, 12, 0) < 0.5)
+
+  // Verify PSDF generates 1-channel field and MTSDF Alpha matches SDF on a sharp star
+  let star = @svg.parse_svg_path(
+    "M50 5 L61 38 L96 38 L68 59 L79 93 L50 72 L21 93 L32 59 L4 38 L39 38 Z",
+    mirror_y=100.0,
+  ).unwrap()
+  let scfg = @field.GeneratorConfig::autoframe(
+    star,
+    24,
+    24,
+    px_range=4.0,
+    padding_px=3.0,
+  ).unwrap()
+  let sdf = @field.generate_sdf(star, scfg).unwrap()
+  let psdf = @field.generate_psdf(star, scfg).unwrap()
+  let mtsdf = @field.generate_mtsdf(star, scfg).unwrap()
+  assert_eq(psdf.bitmap.channels, 1)
+  for y = 0; y < 24; y = y + 1 {
+    for x = 0; x < 24; x = x + 1 {
+      let a = mtsdf.bitmap.get(x, y, 3)
+      let s = sdf.bitmap.get(x, y, 0)
+      assert_true((a - s).abs() < 1.0e-12)
+    }
+  }
+
+  // Disabled error correction produces zero stats
+  let cfg_dis = @field.GeneratorConfig::{
+    ..scfg,
+    error_correction: @field.ErrorCorrectionConfig::{
+      ..@field.ErrorCorrectionConfig::default(),
+      mode: @field.Disabled,
+    },
+  }
+  let msdf_dis = @field.generate_msdf(star, cfg_dis).unwrap()
+  assert_eq(msdf_dis.error_correction_stats.corrected_pixels, 0)
+  assert_eq(msdf_dis.error_correction_stats.artifacts_detected, 0)
+
+  // Invalid config guards
+  assert_true(
+    @field.GeneratorConfig::autoframe(star, 16, 16, px_range=0.0)
+    is Err(InvalidConfig(_)),
+  )
+  assert_true(
+    @field.GeneratorConfig::autoframe(star, 16, 16, padding_px=8.0)
+    is Err(InvalidConfig(_)),
+  )
+}

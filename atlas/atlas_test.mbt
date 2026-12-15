@@ -116,3 +116,54 @@ test "atlas packer returns AtlasOverflow when canvas budget is insufficient" {
   }
   assert_true(@atlas.build_atlas(items, config=tiny) is Err(AtlasOverflow(_)))
 }
+
+///|
+fn is_pow2(n : Int) -> Bool {
+  n > 0 && (n & (n - 1)) == 0
+}
+
+///|
+test "atlas supports power_of_two, all-whitespace inputs, and deterministic output" {
+  let items : Array[@atlas.AtlasItem] = []
+  for i = 0; i < 5; i = i + 1 {
+    items.push({
+      id: "k_\{i}",
+      codepoint: None,
+      shape: Some(make_rect_shape(1.0, 1.0)),
+      advance: 0.5,
+      width: 20,
+      height: 20,
+      glyph_padding_px: 2.0,
+    })
+  }
+  let cfg = @atlas.AtlasConfig::{
+    ..@atlas.AtlasConfig::default(),
+    power_of_two: true,
+    max_width: 256,
+    max_height: 256,
+  }
+  let r1 = @atlas.build_atlas(items, config=cfg).unwrap()
+  let r2 = @atlas.build_atlas(items, config=cfg).unwrap()
+  assert_true(is_pow2(r1.bitmap.width))
+  assert_true(is_pow2(r1.bitmap.height))
+  assert_eq(r1.bitmap.data, r2.bitmap.data)
+  assert_eq(r1.to_manifest_json(), r2.to_manifest_json())
+
+  // All-whitespace glyph list yields a clean 1x1 blank bitmap
+  let ws : Array[@atlas.AtlasItem] = [
+    {
+      id: "sp",
+      codepoint: Some(32),
+      shape: None,
+      advance: 0.31,
+      width: 0,
+      height: 0,
+      glyph_padding_px: 2.0,
+    },
+  ]
+  let rw = @atlas.build_atlas(ws).unwrap()
+  assert_eq(rw.bitmap.width, 1)
+  assert_eq(rw.bitmap.height, 1)
+  assert_eq(rw.glyphs.length(), 1)
+  assert_true((rw.glyphs[0].advance - 0.31).abs() < 1.0e-12)
+}

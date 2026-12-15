@@ -40,3 +40,36 @@ test "bitmap rejects invalid channel count and dimension overflow" {
     @image.FloatBitmap::new(16, 16, 3, limits=tiny) is Err(BudgetExceeded(_)),
   )
 }
+
+///|
+test "multi-block PNG (>65535 raw bytes), PNM encoding, and error boundary guards" {
+  // 200x200x3 -> raw scanlines = 200 * (1 + 600) = 120,200 bytes (2 stored DEFLATE blocks!)
+  let big = @image.ByteBitmap::new(200, 200, 3, fill=b'\x42').unwrap()
+  let png = @image.encode_png(big).unwrap()
+  assert_true(png.length() > 120200)
+  assert_eq(png[0], b'\x89')
+  assert_eq(png[png.length() - 5], b'\x44') // 'D' of IEND
+
+  // PNM (P5 grayscale and P6 RGB); RGBA must fail
+  let g1 = @image.ByteBitmap::new(2, 2, 1, fill=b'\xFF').unwrap()
+  let pgm = @image.encode_pnm(g1).unwrap()
+  assert_eq(pgm[0], b'\x50') // 'P'
+  assert_eq(pgm[1], b'\x35') // '5'
+
+  let g3 = @image.ByteBitmap::new(2, 2, 3, fill=b'\x10').unwrap()
+  let ppm = @image.encode_pnm(g3).unwrap()
+  assert_eq(ppm[1], b'\x36') // '6'
+
+  let g4 = @image.ByteBitmap::new(2, 2, 4, fill=b'\x10').unwrap()
+  assert_true(@image.encode_pnm(g4) is Err(InvalidBitmap(_)))
+
+  // Blit bounds and channel mismatch rejection
+  let dst = @image.ByteBitmap::new(4, 4, 3).unwrap()
+  assert_true(dst.blit(g3, 3, 0) is Err(InvalidBitmap(_)))
+  assert_true(dst.blit(g1, 0, 0) is Err(InvalidBitmap(_)))
+
+  // Reconstruction evaluation mismatch rejection
+  let m1 = @image.FloatBitmap::new(4, 4, 1).unwrap()
+  let m2 = @image.FloatBitmap::new(8, 4, 1).unwrap()
+  assert_true(@image.evaluate_reconstruction(m1, m2) is Err(InvalidBitmap(_)))
+}
