@@ -7,7 +7,7 @@
     342
   ],
   "mode": "mtsdf",
-  "elapsedMs": 549.8,
+  "elapsedMs": 443.9,
   "png": {
     "chunks": [
       "IHDR",
@@ -24,5 +24,10 @@
   },
   "zeroOverlapsVerified": true,
   "uvRoundtripVerified": true,
+  "powerOfTwoVerified": true,
+  "powerOfTwoSampleSize": [
+    128,
+    128
+  ],
   "overflowRejectedCleanly": true
 }

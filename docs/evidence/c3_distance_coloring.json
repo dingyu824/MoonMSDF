@@ -1,0 +1,30 @@
+{
+  "queryGridPoints": 121,
+  "maxAbsErrorVsPythonRef": {
+    "linear": 1.7763568394002505e-15,
+    "quadratic": 2.7755575615628914e-15,
+    "cubic": 2.886579864025407e-15
+  },
+  "tolerances": {
+    "linear": 1e-09,
+    "quadratic": 1e-09,
+    "cubic": 1e-06
+  },
+  "crossTargetMaxFloatDiff": 0.0,
+  "pseudoDistanceBoundedByTrueDistance": true,
+  "coloringCrossTargetIdentical": true,
+  "coloringInvariants": {
+    "starSimpleEdges": 10,
+    "starInkTrapEdges": 10,
+    "triangleSimpleEdges": 3,
+    "teardropSimpleSubdividedEdges": 3,
+    "teardropInkTrapSubdividedEdges": 3,
+    "zeroBlackEdges": true,
+    "everySharpCornerSharesExactlyOneChannel": true
+  },
+  "negativeCases": {
+    "nan": true,
+    "empty": true
+  },
+  "passed": true
+}

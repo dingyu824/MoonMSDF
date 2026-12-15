@@ -1,0 +1,63 @@
+{
+  "targetsVerified": [
+    "js",
+    "wasm-gc",
+    "native"
+  ],
+  "fourModePngExactParity": true,
+  "fourModeStar16x16PngSha256": {
+    "sdf": "4dca7f7c712ac7b5dc9187e12e49862d04a9b10c28d784a0312440670098dc42",
+    "psdf": "adc42553900ef4c6626b1701e86f607166fbee18cd1fede06110bd0968c95a41",
+    "msdf": "797b2aca440c1747687e2c83260c47c7ce88bc1b347d44ebbeee02ca375b0206",
+    "mtsdf": "3ccbf33c3ef6ae09fd8a9a1f8a5b26aeb8a81f2290f14d52afbdc4c47baf6a20"
+  },
+  "fillRuleConcentricSquares": {
+    "nonZeroCenter": 2.375,
+    "evenOddCenter": -0.375,
+    "passed": true
+  },
+  "overlappingPlusCrossCenterMedian": 0.825,
+  "injectedSpikeRepair5x5to50x50": {
+    "fp_before": 2,
+    "fp_after": 0,
+    "detected": 2,
+    "corrected": 2
+  },
+  "realAssetEcFailureInjection": {
+    "#": {
+      "disabledErrorPixels": 325,
+      "edgePriorityErrorPixels": 6,
+      "correctedPixels": 114
+    },
+    "&": {
+      "disabledErrorPixels": 1374,
+      "edgePriorityErrorPixels": 62,
+      "correctedPixels": 110
+    }
+  },
+  "negativeCases": [
+    {
+      "case": "zero_width",
+      "rejected": true,
+      "expectedCodes": [
+        "INVALID_CONFIG",
+        "INVALID_BITMAP"
+      ]
+    },
+    {
+      "case": "negative_px_range",
+      "rejected": true,
+      "expectedCodes": [
+        "INVALID_CONFIG"
+      ]
+    },
+    {
+      "case": "overflow_dimensions",
+      "rejected": true,
+      "expectedCodes": [
+        "BUDGET_EXCEEDED"
+      ]
+    }
+  ],
+  "passed": true
+}

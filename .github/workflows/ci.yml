@@ -53,12 +53,13 @@ jobs:
             moon run "examples/$ex" --target ${{ matrix.target }}
           done
 
-      - name: JS release CLI & package check
+      - name: JS release CLI, package & README replay check
         if: matrix.target == 'js'
         run: |
           moon build --target js --release --deny-warn
           node tools/moonmsdf_cli.mjs compare --svg testdata/svg/star.svg --size 32 --upscale 8
           node tools/moonmsdf_cli.mjs compare --ttf testdata/fonts/dejavu_sans_subset.ttf --char "É" --size 32 --upscale 8
+          python3 tools/readme_check.py --target js --source archive
           moon package
 
   windows-native:

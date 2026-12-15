@@ -1,0 +1,96 @@
+{
+  "fixturesChecked": 6,
+  "fixtures": [
+    {
+      "file": "testdata/svg/arc_diamond_ring.svg",
+      "bytes": 206,
+      "sha256": "e2dcd796ed4033dca5cd07009882026987203f2f8057495860f87e798ef522b5",
+      "msdfIou8x": 0.993068,
+      "errorPixels8x": 170,
+      "passed": true
+    },
+    {
+      "file": "testdata/svg/arrow_sharp.svg",
+      "bytes": 145,
+      "sha256": "0c2551901863e08228a1042d864c2def056f8a69ce3459759a82df38d936d114",
+      "msdfIou8x": 0.993652,
+      "errorPixels8x": 64,
+      "passed": true
+    },
+    {
+      "file": "testdata/svg/hollow_frame.svg",
+      "bytes": 132,
+      "sha256": "3aa084f7def02a51485a3c1c92481b26722a448ab826262e869f346d41a56987",
+      "msdfIou8x": 1,
+      "errorPixels8x": 0,
+      "passed": true
+    },
+    {
+      "file": "testdata/svg/lightning.svg",
+      "bytes": 118,
+      "sha256": "84b2521fffeaad1ecdda124709d105dc84647a223e50b0433489b1f941e54b03",
+      "msdfIou8x": 1,
+      "errorPixels8x": 0,
+      "passed": true
+    },
+    {
+      "file": "testdata/svg/shield_badge.svg",
+      "bytes": 146,
+      "sha256": "5d544124acffb03703ea28fea9a7fedb3f76e3e50e2e48ea338b9b50b96224c7",
+      "msdfIou8x": 0.999652,
+      "errorPixels8x": 8,
+      "passed": true
+    },
+    {
+      "file": "testdata/svg/star.svg",
+      "bytes": 154,
+      "sha256": "2bf92741d65fa21ea0528aff40afd6ca0adc050e5c0aab74f97c1326f36388d7",
+      "msdfIou8x": 0.999829,
+      "errorPixels8x": 2,
+      "passed": true
+    }
+  ],
+  "allW3cCommandsPassed": true,
+  "packedArcFlagsPassed": true,
+  "circleArcIou64to256": 0.999594,
+  "negativeCases": [
+    {
+      "case": "truncated_quadratic",
+      "rejected": true,
+      "expectedCodes": [
+        "INVALID_SVG"
+      ]
+    },
+    {
+      "case": "missing_path_element",
+      "rejected": true,
+      "expectedCodes": [
+        "INVALID_SVG"
+      ]
+    },
+    {
+      "case": "empty_path",
+      "rejected": true,
+      "expectedCodes": [
+        "EMPTY_SHAPE",
+        "INVALID_SVG"
+      ]
+    },
+    {
+      "case": "non_finite_coord",
+      "rejected": true,
+      "expectedCodes": [
+        "INVALID_SVG",
+        "NON_FINITE_VALUE"
+      ]
+    },
+    {
+      "case": "degenerate_zero_length",
+      "rejected": true,
+      "expectedCodes": [
+        "EMPTY_SHAPE"
+      ]
+    }
+  ],
+  "passed": true
+}

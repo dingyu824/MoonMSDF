@@ -10,15 +10,18 @@
   "pxRange": 4.0,
   "assetCount": 14,
   "totalSdfErrorPixels": 2321,
+  "totalMsdfNoEcErrorPixels": 2064,
   "totalMsdfErrorPixels": 401,
   "aggregateErrorReductionPct": 82.72,
+  "aggregateErrorReductionVsNoEcPct": 80.57,
   "meanSdfIou": 0.9858,
+  "meanMsdfNoEcIou": 0.988193,
   "meanMsdfIou": 0.998018,
   "assets": [
     {
       "asset": "svg/arc_diamond_ring.svg",
       "kind": "svg",
-      "elapsedMs": 182.3,
+      "elapsedMs": 187.9,
       "sdfIou": 0.993716,
       "sdfErr": 154,
       "msdfNoEcIou": 0.993068,
@@ -31,7 +34,7 @@
     {
       "asset": "svg/arrow_sharp.svg",
       "kind": "svg",
-      "elapsedMs": 137.1,
+      "elapsedMs": 165.2,
       "sdfIou": 0.982463,
       "sdfErr": 178,
       "msdfNoEcIou": 0.993255,
@@ -44,7 +47,7 @@
     {
       "asset": "svg/hollow_frame.svg",
       "kind": "svg",
-      "elapsedMs": 145.2,
+      "elapsedMs": 131.7,
       "sdfIou": 0.998265,
       "sdfErr": 48,
       "msdfNoEcIou": 1,
@@ -57,7 +60,7 @@
     {
       "asset": "svg/lightning.svg",
       "kind": "svg",
-      "elapsedMs": 136.7,
+      "elapsedMs": 122.4,
       "sdfIou": 0.98515,
       "sdfErr": 142,
       "msdfNoEcIou": 1,
@@ -70,7 +73,7 @@
     {
       "asset": "svg/shield_badge.svg",
       "kind": "svg",
-      "elapsedMs": 161.0,
+      "elapsedMs": 150.6,
       "sdfIou": 0.998347,
       "sdfErr": 38,
       "msdfNoEcIou": 0.999652,
@@ -83,7 +86,7 @@
     {
       "asset": "svg/star.svg",
       "kind": "svg",
-      "elapsedMs": 150.2,
+      "elapsedMs": 126.3,
       "sdfIou": 0.980986,
       "sdfErr": 224,
       "msdfNoEcIou": 0.999829,
@@ -96,7 +99,7 @@
     {
       "asset": "dejavu_sans/'A' (U+0041)",
       "kind": "ttf",
-      "elapsedMs": 208.4,
+      "elapsedMs": 121.7,
       "sdfIou": 0.988,
       "sdfErr": 136,
       "msdfNoEcIou": 1,
@@ -109,7 +112,7 @@
     {
       "asset": "dejavu_sans/'M' (U+004D)",
       "kind": "ttf",
-      "elapsedMs": 172.3,
+      "elapsedMs": 130.1,
       "sdfIou": 0.989,
       "sdfErr": 180,
       "msdfNoEcIou": 1,
@@ -122,7 +125,7 @@
     {
       "asset": "dejavu_sans/'W' (U+0057)",
       "kind": "ttf",
-      "elapsedMs": 181.6,
+      "elapsedMs": 126.3,
       "sdfIou": 0.982314,
       "sdfErr": 196,
       "msdfNoEcIou": 1,
@@ -135,7 +138,7 @@
     {
       "asset": "dejavu_sans/'X' (U+0058)",
       "kind": "ttf",
-      "elapsedMs": 157.2,
+      "elapsedMs": 129.7,
       "sdfIou": 0.9861,
       "sdfErr": 143,
       "msdfNoEcIou": 1,
@@ -148,7 +151,7 @@
     {
       "asset": "dejavu_sans/'#' (U+0023)",
       "kind": "ttf",
-      "elapsedMs": 173.0,
+      "elapsedMs": 141.3,
       "sdfIou": 0.977075,
       "sdfErr": 303,
       "msdfNoEcIou": 0.975181,
@@ -161,7 +164,7 @@
     {
       "asset": "dejavu_sans/'&' (U+0026)",
       "kind": "ttf",
-      "elapsedMs": 198.3,
+      "elapsedMs": 139.0,
       "sdfIou": 0.982888,
       "sdfErr": 207,
       "msdfNoEcIou": 0.885805,
@@ -174,7 +177,7 @@
     {
       "asset": "dejavu_sans/'g' (U+0067)",
       "kind": "ttf",
-      "elapsedMs": 195.3,
+      "elapsedMs": 125.9,
       "sdfIou": 0.985909,
       "sdfErr": 155,
       "msdfNoEcIou": 0.992332,
@@ -187,7 +190,7 @@
     {
       "asset": "dejavu_sans/'É' (U+00C9)",
       "kind": "ttf",
-      "elapsedMs": 138.1,
+      "elapsedMs": 117.3,
       "sdfIou": 0.970985,
       "sdfErr": 217,
       "msdfNoEcIou": 0.995581,
@@ -197,5 +200,209 @@
       "mtsdfIou": 0.999328,
       "ecFixed": 67
     }
-  ]
+  ],
+  "additionalResolution64x64": {
+    "fieldSize": [
+      64,
+      64
+    ],
+    "reconstructSize": [
+      256,
+      256
+    ],
+    "pxRange": 4.0,
+    "assetCount": 14,
+    "totalSdfErrorPixels": 791,
+    "totalMsdfNoEcErrorPixels": 965,
+    "totalMsdfErrorPixels": 266,
+    "aggregateErrorReductionPct": 66.37,
+    "aggregateErrorReductionVsNoEcPct": 72.44,
+    "meanSdfIou": 0.99671,
+    "meanMsdfNoEcIou": 0.996118,
+    "meanMsdfIou": 0.999134,
+    "assets": [
+      {
+        "asset": "svg/arc_diamond_ring.svg",
+        "kind": "svg",
+        "elapsedMs": 178.6,
+        "sdfIou": 0.995286,
+        "sdfErr": 157,
+        "msdfNoEcIou": 0.995286,
+        "msdfNoEcErr": 157,
+        "msdfIou": 0.995286,
+        "msdfErr": 157,
+        "mtsdfIou": 0.995286,
+        "ecFixed": 0
+      },
+      {
+        "asset": "svg/arrow_sharp.svg",
+        "kind": "svg",
+        "elapsedMs": 112.1,
+        "sdfIou": 0.993975,
+        "sdfErr": 82,
+        "msdfNoEcIou": 0.995587,
+        "msdfNoEcErr": 60,
+        "msdfIou": 0.995587,
+        "msdfErr": 60,
+        "mtsdfIou": 0.995587,
+        "ecFixed": 47
+      },
+      {
+        "asset": "svg/hollow_frame.svg",
+        "kind": "svg",
+        "elapsedMs": 120.5,
+        "sdfIou": 0.999787,
+        "sdfErr": 8,
+        "msdfNoEcIou": 1,
+        "msdfNoEcErr": 0,
+        "msdfIou": 1,
+        "msdfErr": 0,
+        "mtsdfIou": 1,
+        "ecFixed": 0
+      },
+      {
+        "asset": "svg/lightning.svg",
+        "kind": "svg",
+        "elapsedMs": 123.8,
+        "sdfIou": 0.996768,
+        "sdfErr": 42,
+        "msdfNoEcIou": 1,
+        "msdfNoEcErr": 0,
+        "msdfIou": 1,
+        "msdfErr": 0,
+        "mtsdfIou": 1,
+        "ecFixed": 84
+      },
+      {
+        "asset": "svg/shield_badge.svg",
+        "kind": "svg",
+        "elapsedMs": 159.7,
+        "sdfIou": 0.999617,
+        "sdfErr": 12,
+        "msdfNoEcIou": 0.999872,
+        "msdfNoEcErr": 4,
+        "msdfIou": 0.999872,
+        "msdfErr": 4,
+        "mtsdfIou": 0.999872,
+        "ecFixed": 0
+      },
+      {
+        "asset": "svg/star.svg",
+        "kind": "svg",
+        "elapsedMs": 117.8,
+        "sdfIou": 0.996574,
+        "sdfErr": 55,
+        "msdfNoEcIou": 0.999813,
+        "msdfNoEcErr": 3,
+        "msdfIou": 0.999813,
+        "msdfErr": 3,
+        "mtsdfIou": 0.999813,
+        "ecFixed": 106
+      },
+      {
+        "asset": "dejavu_sans/'A' (U+0041)",
+        "kind": "ttf",
+        "elapsedMs": 140.5,
+        "sdfIou": 0.997526,
+        "sdfErr": 38,
+        "msdfNoEcIou": 1,
+        "msdfNoEcErr": 0,
+        "msdfIou": 1,
+        "msdfErr": 0,
+        "mtsdfIou": 1,
+        "ecFixed": 0
+      },
+      {
+        "asset": "dejavu_sans/'M' (U+004D)",
+        "kind": "ttf",
+        "elapsedMs": 130.6,
+        "sdfIou": 0.996795,
+        "sdfErr": 70,
+        "msdfNoEcIou": 1,
+        "msdfNoEcErr": 0,
+        "msdfIou": 1,
+        "msdfErr": 0,
+        "mtsdfIou": 1,
+        "ecFixed": 14
+      },
+      {
+        "asset": "dejavu_sans/'W' (U+0057)",
+        "kind": "ttf",
+        "elapsedMs": 125.5,
+        "sdfIou": 0.996637,
+        "sdfErr": 50,
+        "msdfNoEcIou": 1,
+        "msdfNoEcErr": 0,
+        "msdfIou": 1,
+        "msdfErr": 0,
+        "mtsdfIou": 1,
+        "ecFixed": 62
+      },
+      {
+        "asset": "dejavu_sans/'X' (U+0058)",
+        "kind": "ttf",
+        "elapsedMs": 147.9,
+        "sdfIou": 0.997274,
+        "sdfErr": 38,
+        "msdfNoEcIou": 1,
+        "msdfNoEcErr": 0,
+        "msdfIou": 1,
+        "msdfErr": 0,
+        "mtsdfIou": 1,
+        "ecFixed": 0
+      },
+      {
+        "asset": "dejavu_sans/'#' (U+0023)",
+        "kind": "ttf",
+        "elapsedMs": 130.0,
+        "sdfIou": 0.995262,
+        "sdfErr": 85,
+        "msdfNoEcIou": 0.993239,
+        "msdfNoEcErr": 121,
+        "msdfIou": 1,
+        "msdfErr": 0,
+        "mtsdfIou": 1,
+        "ecFixed": 251
+      },
+      {
+        "asset": "dejavu_sans/'&' (U+0026)",
+        "kind": "ttf",
+        "elapsedMs": 151.4,
+        "sdfIou": 0.996702,
+        "sdfErr": 54,
+        "msdfNoEcIou": 0.963441,
+        "msdfNoEcErr": 598,
+        "msdfIou": 0.998594,
+        "msdfErr": 23,
+        "mtsdfIou": 0.998594,
+        "ecFixed": 264
+      },
+      {
+        "asset": "dejavu_sans/'g' (U+0067)",
+        "kind": "ttf",
+        "elapsedMs": 145.2,
+        "sdfIou": 0.996495,
+        "sdfErr": 52,
+        "msdfNoEcIou": 0.998718,
+        "msdfNoEcErr": 19,
+        "msdfIou": 0.998718,
+        "msdfErr": 19,
+        "mtsdfIou": 0.998718,
+        "ecFixed": 0
+      },
+      {
+        "asset": "dejavu_sans/'É' (U+00C9)",
+        "kind": "ttf",
+        "elapsedMs": 124.8,
+        "sdfIou": 0.995245,
+        "sdfErr": 48,
+        "msdfNoEcIou": 0.999703,
+        "msdfNoEcErr": 3,
+        "msdfIou": 1,
+        "msdfErr": 0,
+        "mtsdfIou": 1,
+        "ecFixed": 153
+      }
+    ]
+  }
 }
