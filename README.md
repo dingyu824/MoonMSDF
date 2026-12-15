@@ -11,19 +11,37 @@ Single-channel Signed Distance Fields (SDF) enable scalable GPU/WASM text and ve
 - **RGBA MTSDF** additionally stores the true single-channel signed distance in Alpha for outlines, drop shadows, and glows;
 - **Built-in SVG & TrueType (`glyf`) parsers**, **MaxRects multi-glyph atlas packing + JSON manifest**, and **zero-dependency PNG export** work identically on `native`, `js`, and `wasm-gc`.
 
+## Installation
+
+Add `dingyu/moonmsdf` to your MoonBit project:
+
+```powershell
+moon add dingyu/moonmsdf@0.1.0
+```
+
+Then import the root facade in your `moon.pkg`:
+
+```text
+import {
+  "dingyu/moonmsdf" @msdf,
+}
+```
+
+> Verified with pinned toolchain `moonc v0.10.14+7d59c7ec9` / `moon 0.1.20260920`.
+
 ## Features & Packages
 
 | Package | Summary |
 | --- | --- |
 | `dingyu/moonmsdf` | Root facade re-exporting core types and one-call helpers |
-| `dingyu/moonmsdf/geom` | `Vec2`, `Bounds`, `SignedDistance` (orthogonality tie-breaking), `Projection`, `DistanceRange`, quadratic/cubic polynomial root solvers, exact Linear/Quadratic/Cubic Bézier signed & pseudo distances |
-| `dingyu/moonmsdf/shape` | `EdgeColor`, `EdgeSegment`, `Contour` (Green's theorem signed area), `Shape`, `ShapeBuilder`, exact Y-monotone scanlines, `MsdfError`, `ResourceLimits` |
+| `dingyu/moonmsdf/geom` | `Vec2`, `Bounds` (incl. `distance_sq_to`), `SignedDistance` (orthogonality tie-breaking), `Projection`, `DistanceRange`, quadratic/cubic polynomial root solvers, exact Linear/Quadratic/Cubic Bézier signed & pseudo distances |
+| `dingyu/moonmsdf/shape` | `EdgeColor`, `EdgeSegment`, `Contour` (Green's theorem signed area), `Shape`, `ShapeBuilder`, exact Y-monotone scanlines (`NonZero` / `EvenOdd`), `MsdfError`, `ResourceLimits` |
 | `dingyu/moonmsdf/svg` | Full W3C SVG `<path d="...">` parser (`M/L/H/V/Q/T/C/S/A/Z`, packed arc flags, Appendix F.6 arc-to-cubic) and `<svg>` `viewBox` + multi-path extractor |
-| `dingyu/moonmsdf/ttf` | Pure MoonBit read-only TrueType (`head`, `maxp`, `hhea`, `hmtx`, `loca`, `glyf` simple + composite affine transforms, `cmap` Format 4/12) outline extractor |
+| `dingyu/moonmsdf/ttf` | Pure MoonBit read-only TrueType (`head`, `maxp`, `hhea`, `hmtx`, `loca` short/long, `glyf` simple + composite affine transforms, `cmap` Format 0/4/12) outline extractor |
 | `dingyu/moonmsdf/coloring` | Deterministic SplitMix64 Chlumský `Simple` and `Ink-Trap` edge coloring with single-edge tear-drop subdivision |
-| `dingyu/moonmsdf/field` | `SDF` / `PSDF` / `MSDF` / `MTSDF` generators, overlap- & hole-aware multi-contour combiner, and 1-Lipschitz analytical bilinear error correction |
-| `dingyu/moonmsdf/image` | `FloatBitmap`, `ByteBitmap`, zero-dependency RFC 2083 PNG & PNM encoders, GPU-equivalent bilinear reconstructors, and IoU/Dice metrics |
-| `dingyu/moonmsdf/atlas` | Deterministic MaxRects multi-glyph atlas packer (`build_atlas` / `build_ttf_atlas`) with JSON UV/metrics manifest |
+| `dingyu/moonmsdf/field` | `SDF` / `PSDF` / `MSDF` / `MTSDF` generators with bit-exact AABB pruning, overlap- & hole-aware multi-contour combiner, and zero-alloc 1-Lipschitz analytical bilinear error correction |
+| `dingyu/moonmsdf/image` | `FloatBitmap`, `ByteBitmap`, zero-dependency RFC 2083 PNG (table-driven CRC-32 + RFC 1950 deferred-modulo Adler-32) & PNM encoders, GPU-equivalent bilinear reconstructors, and IoU/Dice metrics |
+| `dingyu/moonmsdf/atlas` | Deterministic MaxRects multi-glyph atlas packer (`build_atlas` / `build_ttf_atlas`, optional power-of-two sizing) with JSON UV/metrics manifest |
 | `dingyu/moonmsdf/exchange` | Structured JSON job protocol (`single`, `compare`, `atlas`, `inspect_ttf`) with input byte & nesting depth guards |
 
 ## Quick Start (MoonBit Library)
@@ -68,13 +86,20 @@ node tools/moonmsdf_cli.mjs ttf-atlas --ttf testdata/fonts/dejavu_sans_subset.tt
 node tools/moonmsdf_cli.mjs compare --ttf testdata/fonts/dejavu_sans_subset.ttf --char "É" --size 32 --upscale 8
 ```
 
-## Real-Asset Verification Highlights
+## Verification & Performance Highlights
 
-Measured at `32×32 → 256×256` (`8×` upscale, `65,536` pixels) across 14 real assets (6 SVG icons + 8 `DejaVu Sans` `.ttf` glyphs — full table in [docs/REAL_ASSETS.md](./docs/REAL_ASSETS.md)):
+All claims below are backed by machine-readable JSON evidence under [docs/evidence/](./docs/evidence/) (full tables in [docs/REAL_ASSETS.md](./docs/REAL_ASSETS.md) and [docs/SCALE.md](./docs/SCALE.md)):
 
-- **TrueType parity vs Python `fontTools`**: 21 glyphs (including all 6 real composite accented glyphs `Â Ä Ç É Ñ Ü`) verified point-for-point with **`0.0` font units max coordinate diff** ([c2_ttf_diff.json](./docs/evidence/c2_ttf_diff.json)).
-- **101-glyph DejaVu Sans RGBA MTSDF Atlas**: packs into `342×342` (`468,301` bytes PNG) in **`~550 ms`** on Node JS, verified by Pillow with 0 overlaps ([c5_atlas_check.json](./docs/evidence/c5_atlas_check.json)).
-- **Aggregate reconstruction accuracy**: total error pixels dropped from **`2,321` (SDF) → `401` (MSDF/MTSDF)** (**`-82.72%`**); real `DejaVu Sans` glyphs `A`, `M`, `W`, `X` hit exact **`IoU = 1.000000`** (`0` errors out of `65,536`), while 1-Lipschitz bilinear error correction eliminated severe proximity/crossing artifacts on `'#'` (`325 → 6` errors), `'&'` (`1,374 → 62` errors), and composite glyph `'É'` (`33 → 5` errors, `IoU = 0.999328`) ([c6_quality_metrics.json](./docs/evidence/c6_quality_metrics.json)).
+- **Cross-backend parity & tests**: **30** `--deny-warn` unit tests and **5** runnable examples pass across `js`, `wasm-gc`, and `native`. All 4 field modes (`sdf`, `psdf`, `msdf`, `mtsdf`) emit byte-for-byte identical PNGs across all three backends, and 121-point Bézier distances match an independent Python golden-section reference within **`2.89e-15`** with **`0.0`** cross-target float diff ([c3_distance_coloring.json](./docs/evidence/c3_distance_coloring.json), [c4_fields_ec.json](./docs/evidence/c4_fields_ec.json)).
+- **TrueType parity vs Python `fontTools`**: **101/101** glyphs of `dejavu_sans_subset.ttf` (6 real composites `Â Ä Ç É Ñ Ü`, `2,011` points) — and **303/303** glyphs (`6,648` points) when optional `DejaVuSansMono.ttf` (`numHMetrics = 4`) and `DejaVuSerif.ttf` are present — match with **`0` mismatches** and **`0.0` font units max diff** ([c2_ttf_diff.json](./docs/evidence/c2_ttf_diff.json)).
+- **101-glyph DejaVu Sans RGBA MTSDF Atlas**: packs into `342×342` (`468,301` bytes PNG, SHA-256 `9ad5ee1642a18ec33d022d8b109467f9300b839e2a634980c6874399adf45454`), decoded by Pillow with 0 overlaps, power-of-two packing (`128×128`), and `ATLAS_OVERFLOW` guard ([c5_atlas_check.json](./docs/evidence/c5_atlas_check.json)).
+- **Bit-exact hotspot optimization** (7-round ABBA benchmark, 10/10 workloads **SHA-256 identical**, Node.js `v26.14.0`, [perf_comparison.json](./docs/evidence/perf_comparison.json)):
+  - `'&'` `256×256` RGBA MTSDF (no PNG): **`347.502 ms → 156.997 ms`** (**`2.213×`**, `-54.82%`);
+  - 101-glyph `32×32` MTSDF atlas (in-process): **`395.689 ms → 245.386 ms`** (**`1.613×`**, `-37.99%`); end-to-end CLI wall time: **`460.310 ms → 345.796 ms`** (**`1.331×`**, `-24.88%`);
+  - 101-glyph `64×64` MTSDF atlas (`662×662`, `1,753,836` bytes PNG): **`1657.192 ms → 1099.540 ms`** (**`1.507×`**, `-33.65%`).
+- **Reconstruction accuracy (14 real assets: 6 SVG + 8 `DejaVu Sans` glyphs)**:
+  - **`32×32 → 256×256` (`8×`)**: total error pixels **`2,321` (SDF) → `2,064` (MSDF no-EC) → `401` (MSDF/MTSDF + EC)** (**`-82.72%`** vs SDF, **`-80.57%`** vs no-EC; mean IoU `0.985800 → 0.998018`). `A`, `M`, `W`, `X`, `hollow_frame.svg`, and `lightning.svg` hit exact `IoU = 1.000000` (`0` errors); EC eliminates severe artifacts on `'#'` (`325 → 6`), `'&'` (`1,374 → 62`), and composite `'É'` (`33 → 5`).
+  - **`64×64 → 256×256` (`4×`)**: total error pixels **`791` (SDF) → `266` (MSDF/MTSDF + EC)** (**`-66.37%`**; mean IoU `0.996710 → 0.999134`), with **8/14** assets reaching exact `IoU = 1.000000` (including `'#'` and `'É'`).
 
 ## Running Tests & Full Verification
 
@@ -85,6 +110,9 @@ moon test --target wasm-gc --deny-warn
 moon test --target native --deny-warn
 python tools/verify_m1.py
 python tools/verify_all.py
+python tools/readme_check.py --target js
+python tools/benchmark.py --baseline 23f75bd --rounds 7
+python tools/registry_consumer.py --version 0.1.0   # After publishing to mooncakes.io
 ```
 
 ## Documentation & Scope Boundaries
@@ -92,6 +120,8 @@ python tools/verify_all.py
 - [Architecture & Numerical Conventions](./docs/ARCHITECTURE.md)
 - [API, Error & Resource Contracts (including Non-Goals)](./docs/CONTRACT.md)
 - [Real-Asset Verification & Accuracy Report](./docs/REAL_ASSETS.md)
+- [Scale, Performance & Memory Report](./docs/SCALE.md)
+- [Registry Release & 3-Layer Consumer Verification](./docs/REGISTRY_RELEASE.md)
 - [Related Work & Mooncakes Ecosystem Gap Check](./docs/RELATED_WORK.md)
 - [Third-Party Notices & Provenance](./THIRD_PARTY.md) | [AI Usage Disclosure](./AI_USAGE.md) | [Changelog](./CHANGELOG.md)
 
