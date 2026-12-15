@@ -1,0 +1,788 @@
+{
+  "generatedAtUtc": "2026-12-15T11:39:25Z",
+  "environment": {
+    "os": "Windows 11",
+    "arch": "AMD64",
+    "cpuCount": 32,
+    "nodeVersion": "v26.14.0",
+    "moonVersion": "moon 0.1.20260920 (914d7da 2026-09-20) ~\\.moon\\bin\\moon.exe\nmoonc v0.10.14+7d59c7ec9 (2026-09-18) ~\\.moon\\bin\\moonc.exe\nmoonrun 0.1.20260920 (914d7da 2026-09-20) ~\\.moon\\bin\\moonrun.exe\n\nFeature flags enabled: rr_moon_mod,rr_moon_pkg",
+    "target": "js (release ESM via Node.js)"
+  },
+  "methodology": {
+    "baselineRef": "23f75bd",
+    "baselineCommit": "23f75bd05bd9b168d090ceea6d3a7ad777d85af2",
+    "currentCommit": "be8cf1683e4c34b2b80c8aa41be91c64e471e677",
+    "workingTreeDirty": true,
+    "scheduling": "ABBA-counterbalanced fresh Node.js subprocesses per round and version",
+    "rounds": 7,
+    "timingScope": "in-process run_job_json via process.hrtime.bigint() after warmup (excludes Node startup/file I/O); separate CLI wall-clock section includes startup & file I/O",
+    "memoryScope": "OS-reported process.resourceUsage().maxRSS (peak resident set size of the Node subprocess, MiB)",
+    "parityAssertion": "SHA-256 of complete JSON response (including embedded pngHex) asserted identical on every workload"
+  },
+  "allBitExactParity": true,
+  "workloads": [
+    {
+      "id": "svg_star_32_msdf",
+      "description": "star.svg (10 linear edges), 32x32 RGB MSDF + PNG",
+      "warmup": 2,
+      "itersPerRound": 10,
+      "rounds": 7,
+      "responseBytes": 6530,
+      "pngBytes": 3172,
+      "outputSha256": "01cf172a4581623eff4d8bacff9838bf2224816dae426f019fa653c6a7f22f28",
+      "bitExactParity": true,
+      "baselineMs": {
+        "median": 2.639,
+        "min": 2.236,
+        "max": 2.933,
+        "mean": 2.62,
+        "samples": [
+          2.772,
+          2.639,
+          2.544,
+          2.933,
+          2.905,
+          2.236,
+          2.315
+        ]
+      },
+      "currentMs": {
+        "median": 2.027,
+        "min": 1.801,
+        "max": 2.452,
+        "mean": 2.048,
+        "samples": [
+          2.052,
+          2.027,
+          1.919,
+          2.452,
+          2.066,
+          2.015,
+          1.801
+        ]
+      },
+      "speedup": 1.301,
+      "latencyDeltaPct": -23.16,
+      "baselinePeakRssMiB": {
+        "median": 61.559,
+        "min": 57.316,
+        "max": 62.977,
+        "mean": 60.724,
+        "samples": [
+          61.559,
+          62.062,
+          62.352,
+          62.977,
+          57.316,
+          61.395,
+          57.406
+        ]
+      },
+      "currentPeakRssMiB": {
+        "median": 60.527,
+        "min": 59.332,
+        "max": 62.891,
+        "mean": 60.744,
+        "samples": [
+          62.891,
+          60.52,
+          61.012,
+          60.527,
+          59.332,
+          60.344,
+          60.586
+        ]
+      }
+    },
+    {
+      "id": "svg_star_128_msdf",
+      "description": "star.svg (10 linear edges), 128x128 RGB MSDF + PNG",
+      "warmup": 1,
+      "itersPerRound": 3,
+      "rounds": 7,
+      "responseBytes": 98887,
+      "pngBytes": 49348,
+      "outputSha256": "1f7571fdd004dd5aa7346a16b4ea08229008a728f78b7466bc3824719a7dd0d3",
+      "bitExactParity": true,
+      "baselineMs": {
+        "median": 31.784,
+        "min": 29.619,
+        "max": 33.321,
+        "mean": 31.844,
+        "samples": [
+          33.044,
+          30.953,
+          33.193,
+          29.619,
+          33.321,
+          30.993,
+          31.784
+        ]
+      },
+      "currentMs": {
+        "median": 25.195,
+        "min": 23.355,
+        "max": 36.642,
+        "mean": 26.506,
+        "samples": [
+          23.381,
+          25.638,
+          36.642,
+          23.49,
+          25.195,
+          23.355,
+          27.838
+        ]
+      },
+      "speedup": 1.262,
+      "latencyDeltaPct": -20.73,
+      "baselinePeakRssMiB": {
+        "median": 97.641,
+        "min": 97.133,
+        "max": 100.012,
+        "mean": 98.068,
+        "samples": [
+          97.641,
+          100.012,
+          97.133,
+          97.191,
+          98.469,
+          97.629,
+          98.398
+        ]
+      },
+      "currentPeakRssMiB": {
+        "median": 101.012,
+        "min": 97.883,
+        "max": 105.035,
+        "mean": 100.812,
+        "samples": [
+          105.035,
+          101.012,
+          97.883,
+          101.836,
+          99.875,
+          101.824,
+          98.219
+        ]
+      }
+    },
+    {
+      "id": "svg_shield_128_mtsdf",
+      "description": "shield_badge.svg (lines + cubic Bezier), 128x128 RGBA MTSDF + PNG",
+      "warmup": 1,
+      "itersPerRound": 2,
+      "rounds": 7,
+      "responseBytes": 131662,
+      "pngBytes": 65737,
+      "outputSha256": "2c244593f4968779ec1d9bf9e8f0b68845ed401e6324075cb4afcbd6b2a03b8b",
+      "bitExactParity": true,
+      "baselineMs": {
+        "median": 71.347,
+        "min": 69.567,
+        "max": 81.88,
+        "mean": 73.088,
+        "samples": [
+          73.718,
+          81.88,
+          69.567,
+          73.298,
+          70.908,
+          70.9,
+          71.347
+        ]
+      },
+      "currentMs": {
+        "median": 56.475,
+        "min": 54.159,
+        "max": 60.128,
+        "mean": 56.386,
+        "samples": [
+          57.365,
+          57.146,
+          55.004,
+          54.424,
+          60.128,
+          56.475,
+          54.159
+        ]
+      },
+      "speedup": 1.263,
+      "latencyDeltaPct": -20.84,
+      "baselinePeakRssMiB": {
+        "median": 104.496,
+        "min": 101.996,
+        "max": 105.859,
+        "mean": 104.333,
+        "samples": [
+          104.762,
+          104.109,
+          104.234,
+          101.996,
+          104.496,
+          104.871,
+          105.859
+        ]
+      },
+      "currentPeakRssMiB": {
+        "median": 103.332,
+        "min": 99.586,
+        "max": 103.625,
+        "mean": 102.815,
+        "samples": [
+          103.625,
+          103.617,
+          102.715,
+          99.586,
+          103.332,
+          103.32,
+          103.512
+        ]
+      }
+    },
+    {
+      "id": "ttf_amp_32_mtsdf",
+      "description": "DejaVu Sans '&' (U+0026, curved + heavy EC), 32x32 RGBA MTSDF + PNG",
+      "warmup": 2,
+      "itersPerRound": 8,
+      "rounds": 7,
+      "responseBytes": 8582,
+      "pngBytes": 4196,
+      "outputSha256": "59efb651b030b842777d2b4ec45e9dbe0b249a5b1655009b3858739e5a2b4f01",
+      "bitExactParity": true,
+      "baselineMs": {
+        "median": 7.937,
+        "min": 7.25,
+        "max": 8.992,
+        "mean": 7.94,
+        "samples": [
+          8.992,
+          8.01,
+          7.922,
+          7.25,
+          7.481,
+          7.937,
+          7.989
+        ]
+      },
+      "currentMs": {
+        "median": 4.942,
+        "min": 4.518,
+        "max": 5.665,
+        "mean": 4.989,
+        "samples": [
+          5.665,
+          4.986,
+          4.942,
+          4.709,
+          4.518,
+          4.727,
+          5.374
+        ]
+      },
+      "speedup": 1.606,
+      "latencyDeltaPct": -37.73,
+      "baselinePeakRssMiB": {
+        "median": 66.062,
+        "min": 65.922,
+        "max": 66.52,
+        "mean": 66.176,
+        "samples": [
+          66.059,
+          66.277,
+          66.062,
+          65.922,
+          66.52,
+          66.41,
+          65.984
+        ]
+      },
+      "currentPeakRssMiB": {
+        "median": 65.949,
+        "min": 65.648,
+        "max": 66.594,
+        "mean": 66.061,
+        "samples": [
+          65.922,
+          66.594,
+          66.336,
+          66.051,
+          65.949,
+          65.926,
+          65.648
+        ]
+      }
+    },
+    {
+      "id": "ttf_eacute_64_mtsdf",
+      "description": "DejaVu Sans 'É' (U+00C9, composite glyph), 64x64 RGBA MTSDF + PNG",
+      "warmup": 1,
+      "itersPerRound": 5,
+      "rounds": 7,
+      "responseBytes": 33221,
+      "pngBytes": 16516,
+      "outputSha256": "4181c29b06cdcbf0cd76b3172fb08289ee6425da4e7e1f14c63d4ea20c836665",
+      "bitExactParity": true,
+      "baselineMs": {
+        "median": 13.127,
+        "min": 11.968,
+        "max": 18.322,
+        "mean": 13.918,
+        "samples": [
+          12.837,
+          12.489,
+          15.344,
+          13.341,
+          11.968,
+          18.322,
+          13.127
+        ]
+      },
+      "currentMs": {
+        "median": 9.884,
+        "min": 8.952,
+        "max": 12.443,
+        "mean": 10.616,
+        "samples": [
+          8.952,
+          9.884,
+          9.556,
+          12.325,
+          9.496,
+          12.443,
+          11.652
+        ]
+      },
+      "speedup": 1.328,
+      "latencyDeltaPct": -24.7,
+      "baselinePeakRssMiB": {
+        "median": 85.629,
+        "min": 77.641,
+        "max": 86.164,
+        "mean": 84.502,
+        "samples": [
+          85.902,
+          77.641,
+          84.699,
+          85.629,
+          86.164,
+          85.945,
+          85.531
+        ]
+      },
+      "currentPeakRssMiB": {
+        "median": 75.16,
+        "min": 72.551,
+        "max": 81.332,
+        "mean": 75.726,
+        "samples": [
+          81.332,
+          75.16,
+          72.551,
+          78.227,
+          73.055,
+          72.656,
+          77.102
+        ]
+      }
+    },
+    {
+      "id": "ttf_amp_128_mtsdf",
+      "description": "DejaVu Sans '&' (U+0026), 128x128 RGBA MTSDF + PNG",
+      "warmup": 1,
+      "itersPerRound": 2,
+      "rounds": 7,
+      "responseBytes": 131666,
+      "pngBytes": 65737,
+      "outputSha256": "1f2644fd609ab1a348a32cf64a113ecc3b1cead16f63178e3dca67b661cd206b",
+      "bitExactParity": true,
+      "baselineMs": {
+        "median": 124.386,
+        "min": 118.59,
+        "max": 165.39,
+        "mean": 131.475,
+        "samples": [
+          133.548,
+          136.889,
+          119.979,
+          165.39,
+          118.59,
+          121.541,
+          124.386
+        ]
+      },
+      "currentMs": {
+        "median": 63.379,
+        "min": 53.772,
+        "max": 78.408,
+        "mean": 63.758,
+        "samples": [
+          53.772,
+          78.408,
+          60.731,
+          63.379,
+          66.592,
+          67.84,
+          55.583
+        ]
+      },
+      "speedup": 1.963,
+      "latencyDeltaPct": -49.05,
+      "baselinePeakRssMiB": {
+        "median": 101.656,
+        "min": 100.512,
+        "max": 102.094,
+        "mean": 101.544,
+        "samples": [
+          100.512,
+          101.656,
+          102.043,
+          102.094,
+          101.184,
+          101.742,
+          101.574
+        ]
+      },
+      "currentPeakRssMiB": {
+        "median": 104.156,
+        "min": 100.812,
+        "max": 105.07,
+        "mean": 103.354,
+        "samples": [
+          105.07,
+          104.156,
+          105.059,
+          100.812,
+          104.848,
+          102.02,
+          101.516
+        ]
+      }
+    },
+    {
+      "id": "ttf_amp_256_mtsdf_nopng",
+      "description": "DejaVu Sans '&' (U+0026), 256x256 RGBA MTSDF (no PNG encode)",
+      "warmup": 1,
+      "itersPerRound": 1,
+      "rounds": 7,
+      "responseBytes": 183,
+      "pngBytes": 0,
+      "outputSha256": "1efb89b359729b1ac123ee864feb46bc6e83e6083d0d1cb925543cda1f753429",
+      "bitExactParity": true,
+      "baselineMs": {
+        "median": 347.502,
+        "min": 317.512,
+        "max": 383.066,
+        "mean": 352.249,
+        "samples": [
+          328.67,
+          362.769,
+          317.512,
+          347.502,
+          383.066,
+          346.869,
+          379.353
+        ]
+      },
+      "currentMs": {
+        "median": 156.997,
+        "min": 137.931,
+        "max": 165.828,
+        "mean": 153.854,
+        "samples": [
+          137.931,
+          156.997,
+          158.917,
+          145.883,
+          157.679,
+          165.828,
+          153.74
+        ]
+      },
+      "speedup": 2.213,
+      "latencyDeltaPct": -54.82,
+      "baselinePeakRssMiB": {
+        "median": 85.098,
+        "min": 82.156,
+        "max": 93.203,
+        "mean": 87.568,
+        "samples": [
+          83.707,
+          93.203,
+          85.098,
+          93.031,
+          92.449,
+          82.156,
+          83.328
+        ]
+      },
+      "currentPeakRssMiB": {
+        "median": 75.809,
+        "min": 75.281,
+        "max": 78.43,
+        "mean": 76.444,
+        "samples": [
+          76.086,
+          78.379,
+          75.598,
+          78.43,
+          75.523,
+          75.281,
+          75.809
+        ]
+      }
+    },
+    {
+      "id": "ttf_amp_256_mtsdf_png",
+      "description": "DejaVu Sans '&' (U+0026), 256x256 RGBA MTSDF + PNG (262 KiB)",
+      "warmup": 1,
+      "itersPerRound": 1,
+      "rounds": 7,
+      "responseBytes": 525171,
+      "pngBytes": 262488,
+      "outputSha256": "da49d9c0e485377d18a0df9963c2fce8db2ff992a7172b968e89d968fcd50bb2",
+      "bitExactParity": true,
+      "baselineMs": {
+        "median": 469.87,
+        "min": 430.69,
+        "max": 488.019,
+        "mean": 463.084,
+        "samples": [
+          488.019,
+          474.123,
+          469.87,
+          430.69,
+          453.641,
+          449.928,
+          475.32
+        ]
+      },
+      "currentMs": {
+        "median": 220.133,
+        "min": 201.402,
+        "max": 235.038,
+        "mean": 220.319,
+        "samples": [
+          201.402,
+          232.677,
+          220.133,
+          213.871,
+          222.453,
+          216.662,
+          235.038
+        ]
+      },
+      "speedup": 2.134,
+      "latencyDeltaPct": -53.15,
+      "baselinePeakRssMiB": {
+        "median": 198.711,
+        "min": 197.719,
+        "max": 203.676,
+        "mean": 199.684,
+        "samples": [
+          198.141,
+          203.676,
+          198.711,
+          197.996,
+          200.316,
+          201.23,
+          197.719
+        ]
+      },
+      "currentPeakRssMiB": {
+        "median": 202.758,
+        "min": 199.926,
+        "max": 204.156,
+        "mean": 202.821,
+        "samples": [
+          204.156,
+          203.523,
+          202.758,
+          199.926,
+          202.707,
+          203.926,
+          202.75
+        ]
+      }
+    },
+    {
+      "id": "atlas_101_32_mtsdf",
+      "description": "101-glyph DejaVu Sans atlas, 32x32/glyph, RGBA MTSDF + PNG (342x342)",
+      "warmup": 1,
+      "itersPerRound": 1,
+      "rounds": 7,
+      "responseBytes": 975357,
+      "pngBytes": 468301,
+      "outputSha256": "5c94f8afb60402969043688e4e0c20cdce49cb36568044f01a0adde88392a54f",
+      "bitExactParity": true,
+      "baselineMs": {
+        "median": 395.689,
+        "min": 380.062,
+        "max": 497.137,
+        "mean": 411.138,
+        "samples": [
+          395.689,
+          419.009,
+          407.141,
+          497.137,
+          392.342,
+          380.062,
+          386.586
+        ]
+      },
+      "currentMs": {
+        "median": 245.386,
+        "min": 207.108,
+        "max": 254.734,
+        "mean": 238.763,
+        "samples": [
+          254.734,
+          246.958,
+          254.433,
+          207.108,
+          238.695,
+          224.028,
+          245.386
+        ]
+      },
+      "speedup": 1.613,
+      "latencyDeltaPct": -37.99,
+      "baselinePeakRssMiB": {
+        "median": 238.402,
+        "min": 212.414,
+        "max": 238.609,
+        "mean": 234.052,
+        "samples": [
+          238.609,
+          212.414,
+          237.527,
+          234.367,
+          238.402,
+          238.586,
+          238.457
+        ]
+      },
+      "currentPeakRssMiB": {
+        "median": 226.242,
+        "min": 225.855,
+        "max": 231.52,
+        "mean": 226.926,
+        "samples": [
+          225.855,
+          226.277,
+          226.242,
+          231.52,
+          226.316,
+          226.191,
+          226.078
+        ]
+      }
+    },
+    {
+      "id": "atlas_101_64_mtsdf",
+      "description": "101-glyph DejaVu Sans atlas, 64x64/glyph, RGBA MTSDF + PNG",
+      "warmup": 1,
+      "itersPerRound": 1,
+      "rounds": 7,
+      "responseBytes": 3546391,
+      "pngBytes": 1753836,
+      "outputSha256": "66a08f7d3c7f543b152aecf60d5802f54795befbaff7eebcd2d91b1911a246c9",
+      "bitExactParity": true,
+      "baselineMs": {
+        "median": 1657.192,
+        "min": 1599.68,
+        "max": 1809.751,
+        "mean": 1671.852,
+        "samples": [
+          1809.751,
+          1599.68,
+          1736.179,
+          1613.112,
+          1604.047,
+          1657.192,
+          1683.001
+        ]
+      },
+      "currentMs": {
+        "median": 1099.54,
+        "min": 984.209,
+        "max": 1199.686,
+        "mean": 1099.639,
+        "samples": [
+          1186.053,
+          1023.658,
+          1147.687,
+          984.209,
+          1199.686,
+          1099.54,
+          1056.638
+        ]
+      },
+      "speedup": 1.507,
+      "latencyDeltaPct": -33.65,
+      "baselinePeakRssMiB": {
+        "median": 558.328,
+        "min": 547.363,
+        "max": 649.59,
+        "mean": 583.66,
+        "samples": [
+          647.535,
+          547.363,
+          558.328,
+          556.477,
+          548.137,
+          578.191,
+          649.59
+        ]
+      },
+      "currentPeakRssMiB": {
+        "median": 573.336,
+        "min": 547.68,
+        "max": 642.289,
+        "mean": 591.647,
+        "samples": [
+          642.289,
+          547.68,
+          630.664,
+          555.262,
+          573.336,
+          629.918,
+          562.379
+        ]
+      }
+    }
+  ],
+  "cliEndToEndAtlas101x32": {
+    "rounds": 5,
+    "pngSha256": "9ad5ee1642a18ec33d022d8b109467f9300b839e2a634980c6874399adf45454",
+    "bitExactParity": true,
+    "baselineWallMs": {
+      "median": 460.31,
+      "min": 454.769,
+      "max": 487.464,
+      "mean": 467.283,
+      "samples": [
+        478.046,
+        455.824,
+        454.769,
+        487.464,
+        460.31
+      ]
+    },
+    "currentWallMs": {
+      "median": 345.796,
+      "min": 311.281,
+      "max": 356.512,
+      "mean": 339.296,
+      "samples": [
+        354.503,
+        345.796,
+        356.512,
+        328.387,
+        311.281
+      ]
+    },
+    "speedup": 1.331,
+    "latencyDeltaPct": -24.88
+  }
+}
