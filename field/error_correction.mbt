@@ -37,6 +37,62 @@ fn lerp_double(a : Double, b : Double, t : Double) -> Double {
 }
 
 ///|
+
+///|
+/// Zero-allocation helper evaluating whether pairwise channel crossing `(i, j)`
+/// triggers a discontinuous 1-Lipschitz bilinear artifact.
+/// Returns bitmask: bit 0 = false sign flip, bit 1 = steep clash.
+fn check_artifact_pair(
+  ai : Double,
+  bi : Double,
+  aj : Double,
+  bj : Double,
+  ar : Double,
+  ag : Double,
+  ab : Double,
+  br : Double,
+  bg : Double,
+  bb : Double,
+  ma : Double,
+  mb : Double,
+  same_sign : Bool,
+  sign_a : Bool,
+  span : Double,
+  clash_thresh : Double,
+) -> Int {
+  let d0 = aj - ai
+  let d1 = bj - bi
+  let denom = d0 - d1
+  if denom.abs() <= 1.0e-12 {
+    return 0
+  }
+  let t = d0 / denom
+  if t <= 0.01 || t >= 0.99 {
+    return 0
+  }
+  let jump_i = (bi - ai).abs()
+  let jump_j = (bj - aj).abs()
+  // Any valid signed distance is 1-Lipschitz (|delta| <= span); only discontinuous
+  // multi-channel Voronoi jumps exceeding `clash_thresh` can be bilinear artifacts.
+  if jump_i <= clash_thresh || jump_j <= clash_thresh {
+    return 0
+  }
+  let rt = lerp_double(ar, br, t)
+  let gt = lerp_double(ag, bg, t)
+  let bt = lerp_double(ab, bb, t)
+  let mt = @geom.median3(rt, gt, bt)
+  let mut flags = 0
+  if same_sign && (mt > 0.5) != sign_a {
+    flags = flags | 1
+  }
+  let lin_med = lerp_double(ma, mb, t)
+  if (mt - lin_med).abs() > 0.25 * span {
+    flags = flags | 2
+  }
+  flags
+}
+
+///|
 /// Checks whether linear interpolation between two RGB texels `(ar, ag, ab)` and
 /// `(br, bg, bb)` produces a false median sign flip or steep multi-channel clash.
 ///
@@ -52,51 +108,42 @@ fn has_bilinear_artifact(
   bb : Double,
   span : Double,
   min_deviation_ratio : Double,
-) -> (Bool, Bool) {
+) -> Int {
+  let clash_thresh = span * min_deviation_ratio
+  // Fast exit: unless at least two channels exceed the 1-Lipschitz jump threshold,
+  // no pairwise Voronoi artifact can exist.
+  let jr = (br - ar).abs() > clash_thresh
+  let jg = (bg - ag).abs() > clash_thresh
+  let jb = (bb - ab).abs() > clash_thresh
+  if !((jr && jg) || (jg && jb) || (jb && jr)) {
+    return 0
+  }
   let ma = @geom.median3(ar, ag, ab)
   let mb = @geom.median3(br, bg, bb)
   let sign_a = ma > 0.5
-  let sign_b = mb > 0.5
-
-  // 1) Exact false-sign-flip check at every pairwise channel crossing t in (0, 1)
-  let pairs : Array[(Double, Double, Double, Double)] = [
-    (ar, br, ag, bg),
-    (ag, bg, ab, bb),
-    (ab, bb, ar, br),
-  ]
-  let mut false_sign_flip = false
-  let mut steep_clash = false
-  let clash_thresh = span * min_deviation_ratio
-
-  for pair in pairs {
-    let (ai, bi, aj, bj) = pair
-    let d0 = aj - ai
-    let d1 = bj - bi
-    let denom = d0 - d1
-    if denom.abs() > 1.0e-12 {
-      let t = d0 / denom
-      if t > 0.01 && t < 0.99 {
-        let jump_i = (bi - ai).abs()
-        let jump_j = (bj - aj).abs()
-        // Any valid signed distance is 1-Lipschitz (|delta| <= span); only discontinuous
-        // multi-channel Voronoi jumps exceeding `clash_thresh` can be bilinear artifacts.
-        if jump_i > clash_thresh && jump_j > clash_thresh {
-          let rt = lerp_double(ar, br, t)
-          let gt = lerp_double(ag, bg, t)
-          let bt = lerp_double(ab, bb, t)
-          let mt = @geom.median3(rt, gt, bt)
-          if sign_a == sign_b && (mt > 0.5) != sign_a {
-            false_sign_flip = true
-          }
-          let lin_med = lerp_double(ma, mb, t)
-          if (mt - lin_med).abs() > 0.25 * span {
-            steep_clash = true
-          }
-        }
-      }
-    }
+  let same_sign = sign_a == (mb > 0.5)
+  let f0 = if jr && jg {
+    check_artifact_pair(
+      ar, br, ag, bg, ar, ag, ab, br, bg, bb, ma, mb, same_sign, sign_a, span, clash_thresh,
+    )
+  } else {
+    0
   }
-  (false_sign_flip, steep_clash)
+  let f1 = if jg && jb {
+    check_artifact_pair(
+      ag, bg, ab, bb, ar, ag, ab, br, bg, bb, ma, mb, same_sign, sign_a, span, clash_thresh,
+    )
+  } else {
+    0
+  }
+  let f2 = if jb && jr {
+    check_artifact_pair(
+      ab, bb, ar, br, ar, ag, ab, br, bg, bb, ma, mb, same_sign, sign_a, span, clash_thresh,
+    )
+  } else {
+    0
+  }
+  f0 | f1 | f2
 }
 
 ///|
@@ -260,7 +307,7 @@ pub fn error_correct_msdf(
         let br = bm.get(nx, ny, 0)
         let bg = bm.get(nx, ny, 1)
         let bb = bm.get(nx, ny, 2)
-        let (flip, clash) = has_bilinear_artifact(
+        let flags = has_bilinear_artifact(
           ar,
           ag,
           ab,
@@ -270,10 +317,10 @@ pub fn error_correct_msdf(
           edge_span,
           config.min_deviation_ratio,
         )
-        if flip {
+        if (flags & 1) != 0 {
           has_false_flip = true
         }
-        if clash {
+        if (flags & 2) != 0 {
           has_clash = true
         }
       }

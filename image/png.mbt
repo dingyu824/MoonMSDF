@@ -13,31 +13,59 @@ fn push_u16_le(out : Array[Byte], v : Int) -> Unit {
 }
 
 ///|
-/// IEEE 802.3 CRC-32 used by PNG chunks.
-fn crc32(bytes : Array[Byte], start : Int, len : Int) -> UInt {
-  let mut crc : UInt = 0xFFFFFFFFU
-  for i = start; i < start + len; i = i + 1 {
-    crc = crc ^ bytes[i].to_int().reinterpret_as_uint()
-    for _bit = 0; _bit < 8; _bit = _bit + 1 {
-      if (crc & 1U) != 0U {
-        crc = (crc >> 1) ^ 0xEDB88320U
+fn build_crc32_table() -> FixedArray[UInt] {
+  let table = FixedArray::make(256, 0U)
+  for n = 0; n < 256; n = n + 1 {
+    let mut c = n.reinterpret_as_uint()
+    for _k = 0; _k < 8; _k = _k + 1 {
+      if (c & 1U) != 0U {
+        c = (c >> 1) ^ 0xEDB88320U
       } else {
-        crc = crc >> 1
+        c = c >> 1
       }
     }
+    table[n] = c
+  }
+  table
+}
+
+///|
+let crc32_table : FixedArray[UInt] = build_crc32_table()
+
+///|
+/// IEEE 802.3 CRC-32 used by PNG chunks (table-driven, bit-exact).
+fn crc32(bytes : Array[Byte], start : Int, len : Int) -> UInt {
+  let mut crc : UInt = 0xFFFFFFFFU
+  let end = start + len
+  for i = start; i < end; i = i + 1 {
+    let idx = ((crc ^ bytes[i].to_int().reinterpret_as_uint()) & 0xFFU).reinterpret_as_int()
+    crc = crc32_table[idx] ^ (crc >> 8)
   }
   crc ^ 0xFFFFFFFFU
 }
 
 ///|
 /// Adler-32 checksum used by RFC 1950 zlib stream inside PNG IDAT.
+/// Uses RFC 1950 NMAX = 5552 deferred modulo reduction (guaranteed overflow-free in UInt32).
 fn adler32(bytes : Array[Byte]) -> UInt {
   let mod_adler : UInt = 65521U
+  let nmax = 5552
   let mut s1 : UInt = 1U
   let mut s2 : UInt = 0U
-  for b in bytes {
-    s1 = (s1 + b.to_int().reinterpret_as_uint()) % mod_adler
-    s2 = (s2 + s1) % mod_adler
+  let n = bytes.length()
+  let mut i = 0
+  while i < n {
+    let mut end = i + nmax
+    if end > n {
+      end = n
+    }
+    while i < end {
+      s1 += bytes[i].to_int().reinterpret_as_uint()
+      s2 += s1
+      i += 1
+    }
+    s1 %= mod_adler
+    s2 %= mod_adler
   }
   (s2 << 16) | s1
 }

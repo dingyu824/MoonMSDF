@@ -172,6 +172,28 @@ pub fn Bounds::union(self : Bounds, other : Bounds) -> Bounds {
 }
 
 ///|
+/// Exact squared Euclidean distance from point `p` to this axis-aligned box
+/// (`0.0` if `p` lies inside or on the boundary). Serves as a strict lower bound
+/// for any edge contained inside this box.
+pub fn Bounds::distance_sq_to(self : Bounds, p : Vec2) -> Double {
+  let dx = if p.x < self.left {
+    self.left - p.x
+  } else if p.x > self.right {
+    p.x - self.right
+  } else {
+    0.0
+  }
+  let dy = if p.y < self.bottom {
+    self.bottom - p.y
+  } else if p.y > self.top {
+    p.y - self.top
+  } else {
+    0.0
+  }
+  dx * dx + dy * dy
+}
+
+///|
 /// Signed distance with orthogonality tie-breaker.
 /// Positive distance means inside a positively oriented (CCW, Y-up) shape;
 /// negative means outside.

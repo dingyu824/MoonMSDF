@@ -110,14 +110,152 @@ priv struct ChannelDist {
 }
 
 ///|
+/// Precomputed per-edge AABB and color bitmask for bit-exact lower-bound pruning.
+priv struct PreparedEdge {
+  edge : @shape.EdgeSegment
+  bounds : @geom.Bounds
+  color_bits : Int
+}
+
+///|
+priv struct PreparedContour {
+  edges : Array[PreparedEdge]
+  bounds : @geom.Bounds
+  winding : Int
+}
+
+///|
+priv struct PreparedShape {
+  contours : Array[PreparedContour]
+  bounds : @geom.Bounds
+}
+
+///|
+fn prepare_shape(shape : @shape.Shape) -> PreparedShape {
+  let contours : Array[PreparedContour] = Array(
+    capacity=shape.contours.length(),
+  )
+  let mut shape_bounds : @geom.Bounds? = None
+  for c in shape.contours {
+    if c.edges.is_empty() {
+      continue
+    }
+    let edges : Array[PreparedEdge] = Array(capacity=c.edges.length())
+    let mut c_bounds = c.edges[0].bounds()
+    for e in c.edges {
+      let eb = e.bounds()
+      c_bounds = c_bounds.union(eb)
+      edges.push({ edge: e, bounds: eb, color_bits: e.color().to_bits(), })
+    }
+    shape_bounds = match shape_bounds {
+      None => Some(c_bounds)
+      Some(prev) => Some(prev.union(c_bounds))
+    }
+    contours.push({ edges, bounds: c_bounds, winding: c.winding(), })
+  }
+  let final_bounds = shape_bounds.unwrap_or(
+    @geom.Bounds::new(0.0, 0.0, 0.0, 0.0),
+  )
+  { contours, bounds: final_bounds, }
+}
+
+///|
+let empty_crossings : Array[@shape.ScanlineCrossing] = []
+
+///|
+/// Y-range-pruned horizontal scanline crossings at `y`, sorted ascending by x.
+fn PreparedShape::scanline_crossings(
+  self : PreparedShape,
+  y : Double,
+) -> Array[@shape.ScanlineCrossing] {
+  let eps = 1.0e-12
+  if y < self.bounds.bottom - eps || y > self.bounds.top + eps {
+    return empty_crossings
+  }
+  let crossings : Array[@shape.ScanlineCrossing] = []
+  for c in self.contours {
+    if y < c.bounds.bottom - eps || y > c.bounds.top + eps {
+      continue
+    }
+    for pe in c.edges {
+      if y < pe.bounds.bottom - eps || y > pe.bounds.top + eps {
+        continue
+      }
+      for cr in pe.edge.scanline_intersections(y) {
+        crossings.push(cr)
+      }
+    }
+  }
+  if crossings.length() > 1 {
+    crossings.sort_by(fn(a, b) {
+      if a.x < b.x {
+        -1
+      } else if a.x > b.x {
+        1
+      } else {
+        0
+      }
+    })
+  }
+  crossings
+}
+
+///|
+/// Returns true when the edge AABB is strictly farther than every channel
+/// threshold this edge participates in (with a 1e-9 safety margin above the
+/// 1e-12 orthogonality tie-break tolerance), guaranteeing bit-exact output.
+fn can_prune_channel_edge(
+  origin : @geom.Vec2,
+  eb : @geom.Bounds,
+  bits : Int,
+  min_all_abs : Double,
+  min_r_abs : Double,
+  min_g_abs : Double,
+  min_b_abs : Double,
+) -> Bool {
+  let mut limit = min_all_abs
+  if (bits & 1) != 0 && min_r_abs > limit {
+    limit = min_r_abs
+  }
+  if (bits & 2) != 0 && min_g_abs > limit {
+    limit = min_g_abs
+  }
+  if (bits & 4) != 0 && min_b_abs > limit {
+    limit = min_b_abs
+  }
+  if limit >= 1.0e100 {
+    return false
+  }
+  let pad = limit + 1.0e-9 * (if limit > 1.0 { limit } else { 1.0 })
+  eb.distance_sq_to(origin) > pad * pad
+}
+
+///|
+fn can_prune_scalar_edge(
+  origin : @geom.Vec2,
+  eb : @geom.Bounds,
+  min_abs : Double,
+) -> Bool {
+  if min_abs >= 1.0e100 {
+    return false
+  }
+  let pad = min_abs + 1.0e-9 * (if min_abs > 1.0 { min_abs } else { 1.0 })
+  eb.distance_sq_to(origin) > pad * pad
+}
+
+///|
 fn eval_contour_channels(
-  contour : @shape.Contour,
+  contour : PreparedContour,
   origin : @geom.Vec2,
 ) -> ChannelDist {
   let mut min_r = @geom.SignedDistance::infinite()
   let mut min_g = @geom.SignedDistance::infinite()
   let mut min_b = @geom.SignedDistance::infinite()
   let mut min_all = @geom.SignedDistance::infinite()
+  let mut min_r_abs = 1.0e240
+  let mut min_g_abs = 1.0e240
+  let mut min_b_abs = 1.0e240
+  let mut min_all_abs = 1.0e240
 
   let mut edge_r : @shape.EdgeSegment? = None
   let mut edge_g : @shape.EdgeSegment? = None
@@ -127,24 +265,40 @@ fn eval_contour_channels(
   let mut res_g : @geom.CurveDistanceResult? = None
   let mut res_b : @geom.CurveDistanceResult? = None
 
-  for e in contour.edges {
+  for pe in contour.edges {
+    let bits = pe.color_bits
+    if can_prune_channel_edge(
+        origin,
+        pe.bounds,
+        bits,
+        min_all_abs,
+        min_r_abs,
+        min_g_abs,
+        min_b_abs,
+      ) {
+      continue
+    }
+    let e = pe.edge
     let res = e.signed_distance(origin)
     if res.signed.is_closer_than(min_all) {
       min_all = res.signed
+      min_all_abs = min_all.distance.abs()
     }
-    let col = e.color()
-    if col.has_red() && res.signed.is_closer_than(min_r) {
+    if (bits & 1) != 0 && res.signed.is_closer_than(min_r) {
       min_r = res.signed
+      min_r_abs = min_r.distance.abs()
       edge_r = Some(e)
       res_r = Some(res)
     }
-    if col.has_green() && res.signed.is_closer_than(min_g) {
+    if (bits & 2) != 0 && res.signed.is_closer_than(min_g) {
       min_g = res.signed
+      min_g_abs = min_g.distance.abs()
       edge_g = Some(e)
       res_g = Some(res)
     }
-    if col.has_blue() && res.signed.is_closer_than(min_b) {
+    if (bits & 4) != 0 && res.signed.is_closer_than(min_b) {
       min_b = res.signed
+      min_b_abs = min_b.distance.abs()
       edge_b = Some(e)
       res_b = Some(res)
     }
@@ -170,18 +324,24 @@ fn eval_contour_channels(
 /// combining multiple contours with exact overlap & hole handling guided by the
 /// exact scanline interior/exterior polarity `filled`.
 fn eval_shape_channels(
-  shape : @shape.Shape,
-  windings : Array[Int],
+  prep : PreparedShape,
   origin : @geom.Vec2,
   overlap_support : Bool,
   filled : Bool,
 ) -> ChannelDist {
-  let nc = shape.contours.length()
-  if !overlap_support || nc <= 1 {
+  let nc = prep.contours.length()
+  if nc == 1 {
+    return eval_contour_channels(prep.contours[0], origin)
+  }
+  if !overlap_support {
     let mut min_r = @geom.SignedDistance::infinite()
     let mut min_g = @geom.SignedDistance::infinite()
     let mut min_b = @geom.SignedDistance::infinite()
     let mut min_all = @geom.SignedDistance::infinite()
+    let mut min_r_abs = 1.0e240
+    let mut min_g_abs = 1.0e240
+    let mut min_b_abs = 1.0e240
+    let mut min_all_abs = 1.0e240
     let mut edge_r : @shape.EdgeSegment? = None
     let mut edge_g : @shape.EdgeSegment? = None
     let mut edge_b : @shape.EdgeSegment? = None
@@ -189,25 +349,52 @@ fn eval_shape_channels(
     let mut res_g : @geom.CurveDistanceResult? = None
     let mut res_b : @geom.CurveDistanceResult? = None
 
-    for c in shape.contours {
-      for e in c.edges {
+    for c in prep.contours {
+      if can_prune_channel_edge(
+          origin,
+          c.bounds,
+          7,
+          min_all_abs,
+          min_r_abs,
+          min_g_abs,
+          min_b_abs,
+        ) {
+        continue
+      }
+      for pe in c.edges {
+        let bits = pe.color_bits
+        if can_prune_channel_edge(
+            origin,
+            pe.bounds,
+            bits,
+            min_all_abs,
+            min_r_abs,
+            min_g_abs,
+            min_b_abs,
+          ) {
+          continue
+        }
+        let e = pe.edge
         let res = e.signed_distance(origin)
         if res.signed.is_closer_than(min_all) {
           min_all = res.signed
+          min_all_abs = min_all.distance.abs()
         }
-        let col = e.color()
-        if col.has_red() && res.signed.is_closer_than(min_r) {
+        if (bits & 1) != 0 && res.signed.is_closer_than(min_r) {
           min_r = res.signed
+          min_r_abs = min_r.distance.abs()
           edge_r = Some(e)
           res_r = Some(res)
         }
-        if col.has_green() && res.signed.is_closer_than(min_g) {
+        if (bits & 2) != 0 && res.signed.is_closer_than(min_g) {
           min_g = res.signed
+          min_g_abs = min_g.distance.abs()
           edge_g = Some(e)
           res_g = Some(res)
         }
-        if col.has_blue() && res.signed.is_closer_than(min_b) {
+        if (bits & 4) != 0 && res.signed.is_closer_than(min_b) {
           min_b = res.signed
+          min_b_abs = min_b.distance.abs()
           edge_b = Some(e)
           res_b = Some(res)
         }
@@ -256,13 +443,14 @@ fn eval_shape_channels(
   let mut neg_closest_med = -1.0e240
 
   for i = 0; i < nc; i = i + 1 {
-    let cd = eval_contour_channels(shape.contours[i], origin)
+    let pc = prep.contours[i]
+    let cd = eval_contour_channels(pc, origin)
     let med = @geom.median3(cd.r, cd.g, cd.b)
     if med.abs() < shape_med_abs {
       shape_med_abs = med.abs()
       shape_best = cd
     }
-    let w = windings[i]
+    let w = pc.winding
     if med <= 0.0 {
       if !has_neg_closest || med > neg_closest_med {
         has_neg_closest = true
@@ -320,25 +508,67 @@ fn eval_shape_channels(
 }
 
 ///|
+fn eval_contour_scalar(
+  contour : PreparedContour,
+  origin : @geom.Vec2,
+  use_pseudo : Bool,
+) -> Double {
+  let mut min_sd = @geom.SignedDistance::infinite()
+  let mut min_abs = 1.0e240
+  let mut best_e : @shape.EdgeSegment? = None
+  let mut best_r : @geom.CurveDistanceResult? = None
+  for pe in contour.edges {
+    if can_prune_scalar_edge(origin, pe.bounds, min_abs) {
+      continue
+    }
+    let r = pe.edge.signed_distance(origin)
+    if r.signed.is_closer_than(min_sd) {
+      min_sd = r.signed
+      min_abs = min_sd.distance.abs()
+      best_e = Some(pe.edge)
+      best_r = Some(r)
+    }
+  }
+  if use_pseudo {
+    match (best_e, best_r) {
+      (Some(e), Some(r)) => e.pseudo_distance(origin, r)
+      _ => min_sd.distance
+    }
+  } else {
+    min_sd.distance
+  }
+}
+
+///|
 fn eval_shape_scalar(
-  shape : @shape.Shape,
-  windings : Array[Int],
+  prep : PreparedShape,
   origin : @geom.Vec2,
   use_pseudo : Bool,
   overlap_support : Bool,
   filled : Bool,
 ) -> Double {
-  let nc = shape.contours.length()
-  if !overlap_support || nc <= 1 {
+  let nc = prep.contours.length()
+  if nc == 1 {
+    return eval_contour_scalar(prep.contours[0], origin, use_pseudo)
+  }
+  if !overlap_support {
     let mut best_sd = @geom.SignedDistance::infinite()
+    let mut best_abs = 1.0e240
     let mut best_edge : @shape.EdgeSegment? = None
     let mut best_res : @geom.CurveDistanceResult? = None
-    for c in shape.contours {
-      for e in c.edges {
-        let res = e.signed_distance(origin)
+    for c in prep.contours {
+      if can_prune_scalar_edge(origin, c.bounds, best_abs) {
+        continue
+      }
+      for pe in c.edges {
+        if can_prune_scalar_edge(origin, pe.bounds, best_abs) {
+          continue
+        }
+        let res = pe.edge.signed_distance(origin)
         if res.signed.is_closer_than(best_sd) {
           best_sd = res.signed
-          best_edge = Some(e)
+          best_abs = best_sd.distance.abs()
+          best_edge = Some(pe.edge)
           best_res = Some(res)
         }
       }
@@ -364,29 +594,12 @@ fn eval_shape_scalar(
     let mut neg_closest = -1.0e240
 
     for i = 0; i < nc; i = i + 1 {
-      let mut min_sd = @geom.SignedDistance::infinite()
-      let mut best_e : @shape.EdgeSegment? = None
-      let mut best_r : @geom.CurveDistanceResult? = None
-      for e in shape.contours[i].edges {
-        let r = e.signed_distance(origin)
-        if r.signed.is_closer_than(min_sd) {
-          min_sd = r.signed
-          best_e = Some(e)
-          best_r = Some(r)
-        }
-      }
-      let d = if use_pseudo {
-        match (best_e, best_r) {
-          (Some(e), Some(r)) => e.pseudo_distance(origin, r)
-          _ => min_sd.distance
-        }
-      } else {
-        min_sd.distance
-      }
+      let pc = prep.contours[i]
+      let d = eval_contour_scalar(pc, origin, use_pseudo)
       if d.abs() < best_overall.abs() {
         best_overall = d
       }
-      let w = windings[i]
+      let w = pc.winding
       if d <= 0.0 {
         if !has_neg_closest || d > neg_closest {
           has_neg_closest = true
@@ -494,10 +707,10 @@ fn prepare_colored_shape(
 }
 
 ///|
-/// Generates a 1-channel true Signed Distance Field (SDF).
-pub fn generate_sdf(
+fn generate_scalar_impl(
   shape : @shape.Shape,
   config : GeneratorConfig,
+  use_pseudo : Bool,
 ) -> Result[GeneratedField, @shape.MsdfError] {
   match validate_config(shape, config) {
     Err(e) => return Err(e)
@@ -517,15 +730,12 @@ pub fn generate_sdf(
     config.px_range,
     config.projection.scale,
   )
-  let windings : Array[Int] = Array(capacity=shape.contours.length())
-  for c in shape.contours {
-    windings.push(c.winding())
-  }
+  let prep = prepare_shape(shape)
   let hf = config.height.to_double()
   for y = 0; y < config.height; y = y + 1 {
     let py = hf - (y.to_double() + 0.5)
     let shape_y = config.projection.unproject(@geom.Vec2::new(0.0, py)).y
-    let crossings = shape.scanline_crossings(shape_y)
+    let crossings = prep.scanline_crossings(shape_y)
     let mut ci = 0
     let mut winding = 0
     for x = 0; x < config.width; x = x + 1 {
@@ -541,10 +751,9 @@ pub fn generate_sdf(
         @shape.EvenOdd => (winding & 1) != 0
       }
       let d = eval_shape_scalar(
-        shape,
-        windings,
+        prep,
         origin,
-        false,
+        use_pseudo,
         config.overlap_support,
         filled,
       )
@@ -568,86 +777,10 @@ pub fn generate_sdf(
 }
 
 ///|
-/// Generates a 1-channel Pseudo Signed Distance Field (PSDF).
-pub fn generate_psdf(
+fn generate_multi_impl(
   shape : @shape.Shape,
   config : GeneratorConfig,
-) -> Result[GeneratedField, @shape.MsdfError] {
-  match validate_config(shape, config) {
-    Err(e) => return Err(e)
-    Ok(_) => ()
-  }
-  let bm = match
-    @image.FloatBitmap::new(
-      config.width,
-      config.height,
-      1,
-      limits=config.limits,
-    ) {
-    Err(e) => return Err(e)
-    Ok(b) => b
-  }
-  let range = @geom.DistanceRange::from_px_range(
-    config.px_range,
-    config.projection.scale,
-  )
-  let windings : Array[Int] = Array(capacity=shape.contours.length())
-  for c in shape.contours {
-    windings.push(c.winding())
-  }
-  let hf = config.height.to_double()
-  for y = 0; y < config.height; y = y + 1 {
-    let py = hf - (y.to_double() + 0.5)
-    let shape_y = config.projection.unproject(@geom.Vec2::new(0.0, py)).y
-    let crossings = shape.scanline_crossings(shape_y)
-    let mut ci = 0
-    let mut winding = 0
-    for x = 0; x < config.width; x = x + 1 {
-      let origin = config.projection.unproject(
-        @geom.Vec2::new(x.to_double() + 0.5, py),
-      )
-      while ci < crossings.length() && crossings[ci].x < origin.x {
-        winding += crossings[ci].direction
-        ci += 1
-      }
-      let filled = match config.fill_rule {
-        @shape.NonZero => winding != 0
-        @shape.EvenOdd => (winding & 1) != 0
-      }
-      let d = eval_shape_scalar(
-        shape,
-        windings,
-        origin,
-        true,
-        config.overlap_support,
-        filled,
-      )
-      let mut v = range.map(d)
-      if (v > 0.5) != filled {
-        v = 1.0 - v
-      }
-      bm.set(x, y, 0, v)
-    }
-  }
-  Ok({
-    bitmap: bm,
-    projection: config.projection,
-    px_range: config.px_range,
-    error_correction_stats: {
-      protected_pixels: 0,
-      artifacts_detected: 0,
-      corrected_pixels: 0,
-    },
-  })
-}
-
-///|
-/// Generates a 3-channel RGB Multi-Channel Signed Distance Field (MSDF),
-/// automatically applying edge coloring (unless pre-colored), scanline sign
-/// correction, and configured bilinear artifact error correction.
-pub fn generate_msdf(
-  shape : @shape.Shape,
-  config : GeneratorConfig,
+  channels : Int,
 ) -> Result[GeneratedField, @shape.MsdfError] {
   match validate_config(shape, config) {
     Err(e) => return Err(e)
@@ -661,7 +794,7 @@ pub fn generate_msdf(
     @image.FloatBitmap::new(
       config.width,
       config.height,
-      3,
+      channels,
       limits=config.limits,
     ) {
     Err(e) => return Err(e)
@@ -681,15 +814,13 @@ pub fn generate_msdf(
     config.px_range,
     config.projection.scale,
   )
-  let windings : Array[Int] = Array(capacity=colored.contours.length())
-  for c in colored.contours {
-    windings.push(c.winding())
-  }
+  let prep = prepare_shape(colored)
   let hf = config.height.to_double()
+  let has_alpha = channels == 4
   for y = 0; y < config.height; y = y + 1 {
     let py = hf - (y.to_double() + 0.5)
     let shape_y = config.projection.unproject(@geom.Vec2::new(0.0, py)).y
-    let crossings = colored.scanline_crossings(shape_y)
+    let crossings = prep.scanline_crossings(shape_y)
     let mut ci = 0
     let mut winding = 0
     for x = 0; x < config.width; x = x + 1 {
@@ -704,13 +835,7 @@ pub fn generate_msdf(
         @shape.NonZero => winding != 0
         @shape.EvenOdd => (winding & 1) != 0
       }
-      let cd = eval_shape_channels(
-        colored,
-        windings,
-        origin,
-        config.overlap_support,
-        filled,
-      )
+      let cd = eval_shape_channels(prep, origin, config.overlap_support, filled)
       let mut r = range.map(cd.r)
       let mut g = range.map(cd.g)
       let mut b = range.map(cd.b)
@@ -719,10 +844,14 @@ pub fn generate_msdf(
         g = 1.0 - g
         b = 1.0 - b
       }
-      bm.set_rgb(x, y, r, g, b)
       let mut ts = range.map(cd.true_sd)
       if (ts > 0.5) != filled {
         ts = 1.0 - ts
+      }
+      if has_alpha {
+        bm.set_rgba(x, y, r, g, b, ts)
+      } else {
+        bm.set_rgb(x, y, r, g, b)
       }
       true_sdf.set(x, y, 0, ts)
     }
@@ -746,106 +875,42 @@ pub fn generate_msdf(
 }
 
 ///|
+/// Generates a 1-channel true Signed Distance Field (SDF).
+pub fn generate_sdf(
+  shape : @shape.Shape,
+  config : GeneratorConfig,
+) -> Result[GeneratedField, @shape.MsdfError] {
+  generate_scalar_impl(shape, config, false)
+}
+
+///|
+/// Generates a 1-channel Pseudo Signed Distance Field (PSDF).
+pub fn generate_psdf(
+  shape : @shape.Shape,
+  config : GeneratorConfig,
+) -> Result[GeneratedField, @shape.MsdfError] {
+  generate_scalar_impl(shape, config, true)
+}
+
+///|
+/// Generates a 3-channel RGB Multi-Channel Signed Distance Field (MSDF),
+/// automatically applying edge coloring (unless pre-colored), scanline sign
+/// correction, and configured bilinear artifact error correction.
+pub fn generate_msdf(
+  shape : @shape.Shape,
+  config : GeneratorConfig,
+) -> Result[GeneratedField, @shape.MsdfError] {
+  generate_multi_impl(shape, config, 3)
+}
+
+///|
 /// Generates a 4-channel RGBA Multi-Channel + True Signed Distance Field (MTSDF):
 /// RGB holds the sharp-corner MSDF and Alpha holds the true single-channel SDF.
 pub fn generate_mtsdf(
   shape : @shape.Shape,
   config : GeneratorConfig,
 ) -> Result[GeneratedField, @shape.MsdfError] {
-  match validate_config(shape, config) {
-    Err(e) => return Err(e)
-    Ok(_) => ()
-  }
-  let colored = match prepare_colored_shape(shape, config) {
-    Err(e) => return Err(e)
-    Ok(s) => s
-  }
-  let bm = match
-    @image.FloatBitmap::new(
-      config.width,
-      config.height,
-      4,
-      limits=config.limits,
-    ) {
-    Err(e) => return Err(e)
-    Ok(b) => b
-  }
-  let true_sdf = match
-    @image.FloatBitmap::new(
-      config.width,
-      config.height,
-      1,
-      limits=config.limits,
-    ) {
-    Err(e) => return Err(e)
-    Ok(b) => b
-  }
-  let range = @geom.DistanceRange::from_px_range(
-    config.px_range,
-    config.projection.scale,
-  )
-  let windings : Array[Int] = Array(capacity=colored.contours.length())
-  for c in colored.contours {
-    windings.push(c.winding())
-  }
-  let hf = config.height.to_double()
-  for y = 0; y < config.height; y = y + 1 {
-    let py = hf - (y.to_double() + 0.5)
-    let shape_y = config.projection.unproject(@geom.Vec2::new(0.0, py)).y
-    let crossings = colored.scanline_crossings(shape_y)
-    let mut ci = 0
-    let mut winding = 0
-    for x = 0; x < config.width; x = x + 1 {
-      let origin = config.projection.unproject(
-        @geom.Vec2::new(x.to_double() + 0.5, py),
-      )
-      while ci < crossings.length() && crossings[ci].x < origin.x {
-        winding += crossings[ci].direction
-        ci += 1
-      }
-      let filled = match config.fill_rule {
-        @shape.NonZero => winding != 0
-        @shape.EvenOdd => (winding & 1) != 0
-      }
-      let cd = eval_shape_channels(
-        colored,
-        windings,
-        origin,
-        config.overlap_support,
-        filled,
-      )
-      let mut r = range.map(cd.r)
-      let mut g = range.map(cd.g)
-      let mut b = range.map(cd.b)
-      if (@geom.median3(r, g, b) > 0.5) != filled {
-        r = 1.0 - r
-        g = 1.0 - g
-        b = 1.0 - b
-      }
-      let mut a = range.map(cd.true_sd)
-      if (a > 0.5) != filled {
-        a = 1.0 - a
-      }
-      bm.set_rgba(x, y, r, g, b, a)
-      true_sdf.set(x, y, 0, a)
-    }
-  }
-  let (final_bm, stats) = match
-    error_correct_msdf(
-      bm,
-      config.px_range,
-      config=config.error_correction,
-      true_sdf=Some(true_sdf),
-    ) {
-    Err(e) => return Err(e)
-    Ok(pair) => pair
-  }
-  Ok({
-    bitmap: final_bm,
-    projection: config.projection,
-    px_range: config.px_range,
-    error_correction_stats: stats,
-  })
+  generate_multi_impl(shape, config, 4)
 }
 
 ///|
