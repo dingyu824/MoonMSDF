@@ -13,17 +13,17 @@ Single-channel Signed Distance Fields (SDF) enable scalable GPU/WASM text and ve
 
 ## Installation
 
-Add `dingyu/moonmsdf` to your MoonBit project:
+Add `dingyu824/moonmsdf` to your MoonBit project:
 
 ```powershell
-moon add dingyu/moonmsdf@0.1.0
+moon add dingyu824/moonmsdf@0.1.0
 ```
 
 Then import the root facade in your `moon.pkg`:
 
 ```text
 import {
-  "dingyu/moonmsdf" @msdf,
+  "dingyu824/moonmsdf" @msdf,
 }
 ```
 
@@ -33,16 +33,16 @@ import {
 
 | Package | Summary |
 | --- | --- |
-| `dingyu/moonmsdf` | Root facade re-exporting core types and one-call helpers |
-| `dingyu/moonmsdf/geom` | `Vec2`, `Bounds` (incl. `distance_sq_to`), `SignedDistance` (orthogonality tie-breaking), `Projection`, `DistanceRange`, quadratic/cubic polynomial root solvers, exact Linear/Quadratic/Cubic Bézier signed & pseudo distances |
-| `dingyu/moonmsdf/shape` | `EdgeColor`, `EdgeSegment`, `Contour` (Green's theorem signed area), `Shape`, `ShapeBuilder`, exact Y-monotone scanlines (`NonZero` / `EvenOdd`), `MsdfError`, `ResourceLimits` |
-| `dingyu/moonmsdf/svg` | Full W3C SVG `<path d="...">` parser (`M/L/H/V/Q/T/C/S/A/Z`, packed arc flags, Appendix F.6 arc-to-cubic) and `<svg>` `viewBox` + multi-path extractor |
-| `dingyu/moonmsdf/ttf` | Pure MoonBit read-only TrueType (`head`, `maxp`, `hhea`, `hmtx`, `loca` short/long, `glyf` simple + composite affine transforms, `cmap` Format 0/4/12) outline extractor |
-| `dingyu/moonmsdf/coloring` | Deterministic SplitMix64 Chlumský `Simple` and `Ink-Trap` edge coloring with single-edge tear-drop subdivision |
-| `dingyu/moonmsdf/field` | `SDF` / `PSDF` / `MSDF` / `MTSDF` generators with bit-exact AABB pruning, overlap- & hole-aware multi-contour combiner, and zero-alloc 1-Lipschitz analytical bilinear error correction |
-| `dingyu/moonmsdf/image` | `FloatBitmap`, `ByteBitmap`, zero-dependency RFC 2083 PNG (table-driven CRC-32 + RFC 1950 deferred-modulo Adler-32) & PNM encoders, GPU-equivalent bilinear reconstructors, and IoU/Dice metrics |
-| `dingyu/moonmsdf/atlas` | Deterministic MaxRects multi-glyph atlas packer (`build_atlas` / `build_ttf_atlas`, optional power-of-two sizing) with JSON UV/metrics manifest |
-| `dingyu/moonmsdf/exchange` | Structured JSON job protocol (`single`, `compare`, `atlas`, `inspect_ttf`) with input byte & nesting depth guards |
+| `dingyu824/moonmsdf` | Root facade re-exporting core types and one-call helpers |
+| `dingyu824/moonmsdf/geom` | `Vec2`, `Bounds` (incl. `distance_sq_to`), `SignedDistance` (orthogonality tie-breaking), `Projection`, `DistanceRange`, quadratic/cubic polynomial root solvers, exact Linear/Quadratic/Cubic Bézier signed & pseudo distances |
+| `dingyu824/moonmsdf/shape` | `EdgeColor`, `EdgeSegment`, `Contour` (Green's theorem signed area), `Shape`, `ShapeBuilder`, exact Y-monotone scanlines (`NonZero` / `EvenOdd`), `MsdfError`, `ResourceLimits` |
+| `dingyu824/moonmsdf/svg` | Full W3C SVG `<path d="...">` parser (`M/L/H/V/Q/T/C/S/A/Z`, packed arc flags, Appendix F.6 arc-to-cubic) and `<svg>` `viewBox` + multi-path extractor |
+| `dingyu824/moonmsdf/ttf` | Pure MoonBit read-only TrueType (`head`, `maxp`, `hhea`, `hmtx`, `loca` short/long, `glyf` simple + composite affine transforms, `cmap` Format 0/4/12) outline extractor |
+| `dingyu824/moonmsdf/coloring` | Deterministic SplitMix64 Chlumský `Simple` and `Ink-Trap` edge coloring with single-edge tear-drop subdivision |
+| `dingyu824/moonmsdf/field` | `SDF` / `PSDF` / `MSDF` / `MTSDF` generators with bit-exact AABB pruning, overlap- & hole-aware multi-contour combiner, and zero-alloc 1-Lipschitz analytical bilinear error correction |
+| `dingyu824/moonmsdf/image` | `FloatBitmap`, `ByteBitmap`, zero-dependency RFC 2083 PNG (table-driven CRC-32 + RFC 1950 deferred-modulo Adler-32) & PNM encoders, GPU-equivalent bilinear reconstructors, and IoU/Dice metrics |
+| `dingyu824/moonmsdf/atlas` | Deterministic MaxRects multi-glyph atlas packer (`build_atlas` / `build_ttf_atlas`, optional power-of-two sizing) with JSON UV/metrics manifest |
+| `dingyu824/moonmsdf/exchange` | Structured JSON job protocol (`single`, `compare`, `atlas`, `inspect_ttf`) with input byte & nesting depth guards |
 
 ## Quick Start (MoonBit Library)
 

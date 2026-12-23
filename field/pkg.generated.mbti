@@ -1,10 +1,10 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "dingyu/moonmsdf/field"
+package "dingyu824/moonmsdf/field"
 
 import {
-  "dingyu/moonmsdf/geom",
-  "dingyu/moonmsdf/image",
-  "dingyu/moonmsdf/shape",
+  "dingyu824/moonmsdf/geom",
+  "dingyu824/moonmsdf/image",
+  "dingyu824/moonmsdf/shape",
   "moonbitlang/core/debug",
 }
 

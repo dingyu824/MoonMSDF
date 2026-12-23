@@ -1,9 +1,9 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "dingyu/moonmsdf/image"
+package "dingyu824/moonmsdf/image"
 
 import {
-  "dingyu/moonmsdf/geom",
-  "dingyu/moonmsdf/shape",
+  "dingyu824/moonmsdf/geom",
+  "dingyu824/moonmsdf/shape",
   "moonbitlang/core/debug",
 }
 

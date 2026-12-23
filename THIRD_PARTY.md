@@ -1,6 +1,6 @@
 # Third-Party Notices & Reference Provenance
 
-`MoonMSDF` (`dingyu/moonmsdf`) has **zero third-party runtime Mooncakes dependencies** and uses only the MoonBit standard library (`moonbitlang/core`) bundled with the toolchain.
+`MoonMSDF` (`dingyu824/moonmsdf`) has **zero third-party runtime Mooncakes dependencies** and uses only the MoonBit standard library (`moonbitlang/core`) bundled with the toolchain.
 
 ## 1. Algorithmic & Reference Projects
 

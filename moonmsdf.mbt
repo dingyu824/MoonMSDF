@@ -1,5 +1,5 @@
 ///|
-/// High-level facade for `dingyu/moonmsdf`.
+/// High-level facade for `dingyu824/moonmsdf`.
 /// Re-exports the core pipeline: SVG/programmatic shape construction -> edge coloring ->
 /// SDF/PSDF/MSDF/MTSDF field generation -> PNG/PNM export -> reconstruction & quality metrics.
 

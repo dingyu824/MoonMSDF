@@ -2,7 +2,7 @@
 
 ## 1. Package Dependency DAG
 
-`dingyu/moonmsdf` has **zero third-party Mooncakes runtime dependencies** and compiles identically to `native`, `js`, and `wasm-gc`:
+`dingyu824/moonmsdf` has **zero third-party Mooncakes runtime dependencies** and compiles identically to `native`, `js`, and `wasm-gc`:
 
 ```text
 geom       (Vec2, Bounds, SignedDistance, Projection, DistanceRange, polynomial roots, Bézier distances)

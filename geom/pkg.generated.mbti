@@ -1,5 +1,5 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "dingyu/moonmsdf/geom"
+package "dingyu824/moonmsdf/geom"
 
 import {
   "moonbitlang/core/debug",

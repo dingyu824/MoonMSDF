@@ -13,9 +13,9 @@
     ],
     "output": "CONSUMER_OK png=852 iou=1"
   },
-  "moonPackageZipName": "dingyu-moonmsdf-0.1.0.zip",
-  "moonPackageZipBytes": 172914,
-  "moonPackageZipSha256": "10129afa68224650295c21096dc7bd9f8d665fec0b80bf18de28b166f185c28e",
+  "moonPackageZipName": "dingyu824-moonmsdf-0.1.0.zip",
+  "moonPackageZipBytes": 173118,
+  "moonPackageZipSha256": "9dfbdf55d565453038e7c8961e016b452533f4b5b1c65ba6f113b48c54d9f9ed",
   "moonPackageConsumer": {
     "label": "moon_package",
     "targets": [

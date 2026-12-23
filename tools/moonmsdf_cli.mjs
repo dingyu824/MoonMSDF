@@ -4,7 +4,7 @@
  *
  * All geometry, SVG/TTF parsing, edge coloring, SDF/PSDF/MSDF/MTSDF generation,
  * bilinear error correction, atlas packing, and PNG encoding execute inside
- * the compiled MoonBit `dingyu/moonmsdf/exchange` module (`run_job_json`).
+ * the compiled MoonBit `dingyu824/moonmsdf/exchange` module (`run_job_json`).
  */
 
 import fs from "node:fs";
@@ -64,7 +64,7 @@ function writeFileChecked(outPath, data, force) {
 }
 
 function printUsage() {
-  console.log(`MoonMSDF CLI (thin Node host for dingyu/moonmsdf)
+  console.log(`MoonMSDF CLI (thin Node host for dingyu824/moonmsdf)
 
 Usage:
   node tools/moonmsdf_cli.mjs single --svg <in.svg> --out <out.png> [--mode msdf|mtsdf|sdf|psdf] [--size 32] [--px-range 4] [--padding 4] [--force]

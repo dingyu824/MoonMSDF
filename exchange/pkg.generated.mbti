@@ -1,8 +1,8 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "dingyu/moonmsdf/exchange"
+package "dingyu824/moonmsdf/exchange"
 
 import {
-  "dingyu/moonmsdf/shape",
+  "dingyu824/moonmsdf/shape",
 }
 
 // Values

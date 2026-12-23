@@ -1,9 +1,9 @@
 import {
-  "dingyu/moonmsdf/geom",
-  "dingyu/moonmsdf/shape",
-  "dingyu/moonmsdf/image",
-  "dingyu/moonmsdf/field",
-  "dingyu/moonmsdf/ttf",
+  "dingyu824/moonmsdf/geom",
+  "dingyu824/moonmsdf/shape",
+  "dingyu824/moonmsdf/image",
+  "dingyu824/moonmsdf/field",
+  "dingyu824/moonmsdf/ttf",
 }
 
 import {

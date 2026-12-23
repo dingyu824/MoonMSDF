@@ -1,10 +1,10 @@
 import {
-  "dingyu/moonmsdf/shape",
-  "dingyu/moonmsdf/svg",
-  "dingyu/moonmsdf/ttf",
-  "dingyu/moonmsdf/image",
-  "dingyu/moonmsdf/field",
-  "dingyu/moonmsdf/atlas",
+  "dingyu824/moonmsdf/shape",
+  "dingyu824/moonmsdf/svg",
+  "dingyu824/moonmsdf/ttf",
+  "dingyu824/moonmsdf/image",
+  "dingyu824/moonmsdf/field",
+  "dingyu824/moonmsdf/atlas",
   "moonbitlang/core/json",
 }
 

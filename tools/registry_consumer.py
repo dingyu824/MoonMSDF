@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Layer-3 standalone mooncakes.io registry consumer verifier for MoonMSDF.
 
-Run this AFTER publishing `dingyu/moonmsdf@<version>` via `moon publish`.
+Run this AFTER publishing `dingyu824/moonmsdf@<version>` via `moon publish`.
 
 What it verifies:
   1. Creates a fresh temporary directory and asserts NO ancestor contains `moon.work`.
@@ -159,7 +159,7 @@ def extract_checksum(obj: object) -> str | None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Verify standalone mooncakes.io registry install for MoonMSDF")
-    parser.add_argument("--module", default="dingyu/moonmsdf", help="Module name (default: dingyu/moonmsdf)")
+    parser.add_argument("--module", default="dingyu824/moonmsdf", help="Module name (default: dingyu824/moonmsdf)")
     parser.add_argument("--version", default=read_default_version(), help="Published version (default: from moon.mod)")
     parser.add_argument("--expected-sha256", default="", help="Optional expected SHA-256 of published package")
     parser.add_argument("--targets", default="js,wasm-gc,native", help="Comma-separated targets to check & run")

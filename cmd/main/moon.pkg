@@ -1,5 +1,5 @@
 import {
-  "dingyu/moonmsdf" @msdf,
+  "dingyu824/moonmsdf" @msdf,
 }
 
 pkgtype(kind: "executable")

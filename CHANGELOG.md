@@ -1,12 +1,12 @@
 # Changelog
 
-All notable changes to `dingyu/moonmsdf` will be documented in this file.
+All notable changes to `dingyu824/moonmsdf` will be documented in this file.
 
 ## [Unreleased]
 
 ## [0.1.0] - 2026-12-15
 
-First stable release of `dingyu/moonmsdf` — zero third-party runtime dependencies, verified across `native`, `js`, and `wasm-gc` with pinned toolchain `moonc v0.10.14+7d59c7ec9` / `moon 0.1.20260920`.
+First stable release of `dingyu824/moonmsdf` — zero third-party runtime dependencies, verified across `native`, `js`, and `wasm-gc` with pinned toolchain `moonc v0.10.14+7d59c7ec9` / `moon 0.1.20260920`.
 
 ### Added
 - **Core Pipeline (`geom`, `shape`, `svg`, `ttf`, `coloring`, `field`, `image`, `atlas`, `exchange`, root facade)**:

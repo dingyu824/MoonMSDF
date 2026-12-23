@@ -268,12 +268,20 @@ def write_json(path: Path, data: object) -> None:
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 
-def read_module_version(mod_path: Path = REPO_ROOT / "moon.mod") -> str:
+def read_module_info(mod_path: Path = REPO_ROOT / "moon.mod") -> tuple[str, str]:
+    name = "dingyu824/moonmsdf"
+    ver = "0.1.0"
     for line in mod_path.read_text(encoding="utf-8").splitlines():
         s = line.strip()
-        if s.startswith("version ="):
-            return s.split("=", 1)[1].strip().strip('"')
-    return "0.1.0"
+        if s.startswith("name ="):
+            name = s.split("=", 1)[1].strip().strip('"')
+        elif s.startswith("version ="):
+            ver = s.split("=", 1)[1].strip().strip('"')
+    return name, ver
+
+
+def read_module_version(mod_path: Path = REPO_ROOT / "moon.mod") -> str:
+    return read_module_info(mod_path)[1]
 
 
 def find_vcvars() -> Path | None:
@@ -761,17 +769,17 @@ def stage4_c3_c4_probe() -> tuple[dict, dict]:
         app = root / "probe_app"
         app.mkdir()
         (app / "moon.mod").write_text(
-            f'name = "test/probe"\nversion = "0.1.0"\nimport {{\n  "dingyu/moonmsdf@{ver}",\n}}\n',
+            f'name = "test/probe"\nversion = "0.1.0"\nimport {{\n  "dingyu824/moonmsdf@{ver}",\n}}\n',
             encoding="utf-8",
         )
         (app / "moon.pkg").write_text(
             'import {\n'
-            '  "dingyu/moonmsdf/geom" @geom,\n'
-            '  "dingyu/moonmsdf/shape" @shape,\n'
-            '  "dingyu/moonmsdf/svg" @svg,\n'
-            '  "dingyu/moonmsdf/coloring" @coloring,\n'
-            '  "dingyu/moonmsdf/field" @field,\n'
-            '  "dingyu/moonmsdf/image" @image,\n'
+            '  "dingyu824/moonmsdf/geom" @geom,\n'
+            '  "dingyu824/moonmsdf/shape" @shape,\n'
+            '  "dingyu824/moonmsdf/svg" @svg,\n'
+            '  "dingyu824/moonmsdf/coloring" @coloring,\n'
+            '  "dingyu824/moonmsdf/field" @field,\n'
+            '  "dingyu824/moonmsdf/image" @image,\n'
             '}\n\npkgtype(kind: "executable")\n',
             encoding="utf-8",
         )
@@ -1154,15 +1162,15 @@ def run_consumer_test(pkg_dir: Path, label: str) -> dict:
         root = Path(td)
         lib_dir = root / "moonmsdf_pkg"
         shutil.copytree(pkg_dir, lib_dir)
-        ver = read_module_version(lib_dir / "moon.mod")
+        mod_name, ver = read_module_info(lib_dir / "moon.mod")
         app = root / "consumer_app"
         app.mkdir()
         (app / "moon.mod").write_text(
-            f'name = "test/consumer"\nversion = "0.1.0"\nimport {{\n  "dingyu/moonmsdf@{ver}",\n}}\n',
+            f'name = "test/consumer"\nversion = "0.1.0"\nimport {{\n  "{mod_name}@{ver}",\n}}\n',
             encoding="utf-8",
         )
         (app / "moon.pkg").write_text(
-            'import {\n  "dingyu/moonmsdf" @msdf,\n}\n\npkgtype(kind: "executable")\n',
+            f'import {{\n  "{mod_name}" @msdf,\n}}\n\npkgtype(kind: "executable")\n',
             encoding="utf-8",
         )
         (app / "main.mbt").write_text(
@@ -1272,10 +1280,10 @@ def stage7_cli_edge_cases_and_consumers() -> dict:
     with tempfile.TemporaryDirectory(prefix="moonmsdf_pkg_") as td:
         publish_dir = REPO_ROOT / "_build" / "publish"
         if publish_dir.exists():
-            for old in publish_dir.glob("dingyu-moonmsdf-*.zip"):
+            for old in publish_dir.glob("dingyu824-moonmsdf-*.zip"):
                 old.unlink()
         pkg_proc = run_cmd(["moon", "package"])
-        zips = sorted(publish_dir.glob("dingyu-moonmsdf-*.zip"))
+        zips = sorted(publish_dir.glob("dingyu824-moonmsdf-*.zip"))
         assert zips, f"moon package did not produce zip:\n{pkg_proc.stdout}"
         pkg_out = zips[-1]
         pkg_sha256 = hashlib.sha256(pkg_out.read_bytes()).hexdigest()

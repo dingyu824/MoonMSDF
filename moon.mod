@@ -1,4 +1,4 @@
-name = "dingyu/moonmsdf"
+name = "dingyu824/moonmsdf"
 
 version = "0.1.0"
 

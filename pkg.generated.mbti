@@ -1,14 +1,14 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "dingyu/moonmsdf"
+package "dingyu824/moonmsdf"
 
 import {
-  "dingyu/moonmsdf/atlas",
-  "dingyu/moonmsdf/field",
-  "dingyu/moonmsdf/geom",
-  "dingyu/moonmsdf/image",
-  "dingyu/moonmsdf/shape",
-  "dingyu/moonmsdf/svg",
-  "dingyu/moonmsdf/ttf",
+  "dingyu824/moonmsdf/atlas",
+  "dingyu824/moonmsdf/field",
+  "dingyu824/moonmsdf/geom",
+  "dingyu824/moonmsdf/image",
+  "dingyu824/moonmsdf/shape",
+  "dingyu824/moonmsdf/svg",
+  "dingyu824/moonmsdf/ttf",
 }
 
 // Values

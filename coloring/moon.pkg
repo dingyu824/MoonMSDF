@@ -1,5 +1,5 @@
 import {
-  "dingyu/moonmsdf/geom",
-  "dingyu/moonmsdf/shape",
+  "dingyu824/moonmsdf/geom",
+  "dingyu824/moonmsdf/shape",
   "moonbitlang/core/math",
 }
