@@ -1,0 +1,64 @@
+{
+  "verifiedAtUtc": "2026-12-23T08:56:46Z",
+  "module": "dingyu824/moonmsdf",
+  "version": "0.1.0",
+  "noAncestorMoonWork": true,
+  "moonVersion": "moon 0.1.20260920 (914d7da 2026-09-20) ~\\.moon\\bin\\moon.exe\nmoonc v0.10.14+7d59c7ec9 (2026-09-18) ~\\.moon\\bin\\moonc.exe\nmoonrun 0.1.20260920 (914d7da 2026-09-20) ~\\.moon\\bin\\moonrun.exe\n\nFeature flags enabled: rr_moon_mod,rr_moon_pkg",
+  "resolvedDependency": {
+    "name": "dingyu824/moonmsdf",
+    "version": "0.1.0",
+    "source": {
+      "kind": "registry"
+    },
+    "workspace_member": false
+  },
+  "registryChecksum": "383f1ddd1b6a9750f4d3dc2ab67fbaaeefe21da4a9b65f3cb7615dcb70ad3259",
+  "expectedSha256": "383f1ddd1b6a9750f4d3dc2ab67fbaaeefe21da4a9b65f3cb7615dcb70ad3259",
+  "checksumMatched": true,
+  "targets": [
+    "js",
+    "wasm-gc",
+    "native"
+  ],
+  "crossTargetExactParity": true,
+  "output": "REGISTRY_CONSUMER_OK rgb=3172 rgba=1108 err=1 iou=0.9999147266990706 otf_rejected=true",
+  "moonViewStatus": "success",
+  "moonViewResult": {
+    "module": "dingyu824/moonmsdf",
+    "version": "0.1.0",
+    "yanked": false,
+    "yanked_reason": null,
+    "latest_version": "0.1.0",
+    "metadata": {
+      "name": "dingyu824/moonmsdf",
+      "version": "0.1.0",
+      "readme": "README.md",
+      "repository": "https://github.com/dingyu824/MoonMSDF",
+      "license": "MIT",
+      "keywords": [
+        "msdf",
+        "mtsdf",
+        "sdf",
+        "signed-distance-field",
+        "vector-graphics",
+        "font-atlas",
+        "svg",
+        "truetype",
+        "graphics"
+      ],
+      "preferred-target": "js",
+      "warn-list": "-implicit_impl_as_method",
+      "description": "Pure MoonBit multi-channel signed distance field (SDF/PSDF/MSDF/MTSDF) generator, SVG/TrueType outline extractor, error correction, and atlas toolkit with zero third-party dependencies.",
+      "checksum": "383f1ddd1b6a9750f4d3dc2ab67fbaaeefe21da4a9b65f3cb7615dcb70ad3259",
+      "created_at": "2026-12-23T08:55:40.584281+00:00"
+    },
+    "versions": [
+      {
+        "version": "0.1.0",
+        "yanked": false,
+        "yanked_reason": null
+      }
+    ],
+    "downloads": 1
+  }
+}
