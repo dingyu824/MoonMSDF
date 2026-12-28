@@ -26,6 +26,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -33,6 +34,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+FENCE_RE = re.compile(r"```moonbit\s*\r?\n(.*?)```", re.DOTALL)
 
 CONSUMER_MAIN = r'''///|
 fn main {
@@ -157,12 +159,29 @@ def extract_checksum(obj: object) -> str | None:
     return None
 
 
+def wrap_readme_snippet(code: str) -> str:
+    stripped = code.strip() + "\n"
+    if re.search(r"\bfn\s+main\b", stripped):
+        return stripped
+    if re.search(r"\bfn\s+example\s*\(\s*\)", stripped):
+        return stripped + "\n///|\nfn main {\n  example()\n}\n"
+    if re.search(r"\bfn\s+\w+", stripped):
+        return stripped + "\n///|\nfn main {\n  ()\n}\n"
+    indented = "\n".join(("  " + ln if ln.strip() else "") for ln in stripped.splitlines())
+    return f"///|\nfn main {{\n{indented}\n}}\n"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Verify standalone mooncakes.io registry install for MoonMSDF")
     parser.add_argument("--module", default="dingyu824/moonmsdf", help="Module name (default: dingyu824/moonmsdf)")
     parser.add_argument("--version", default=read_default_version(), help="Published version (default: from moon.mod)")
     parser.add_argument("--expected-sha256", default="", help="Optional expected SHA-256 of published package")
     parser.add_argument("--targets", default="js,wasm-gc,native", help="Comma-separated targets to check & run")
+    parser.add_argument(
+        "--readme",
+        action="store_true",
+        help="Also replay all ```moonbit code blocks from README.md against the installed registry package",
+    )
     parser.add_argument(
         "--out",
         default=str(REPO_ROOT / "docs" / "evidence" / "c7_registry_consumer.json"),
@@ -262,6 +281,35 @@ def main() -> int:
         if len(unique_outs) != 1:
             raise RuntimeError(f"Cross-target outputs diverged: {outputs}")
 
+        readme_outputs: list[str] | None = None
+        if args.readme:
+            readme_text = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+            blocks = FENCE_RE.findall(readme_text)
+            if not blocks:
+                raise RuntimeError("No ```moonbit code blocks found in README.md")
+            readme_outputs = []
+            print(f"[5/5] Replaying {len(blocks)} README.md ```moonbit block(s) against live registry package...")
+            (app / "moon.pkg").write_text(
+                f'import {{\n  "{args.module}" @msdf,\n}}\n\npkgtype(kind: "executable")\n',
+                encoding="utf-8",
+            )
+            for idx, code in enumerate(blocks, start=1):
+                (app / "main.mbt").write_text(wrap_readme_snippet(code), encoding="utf-8")
+                block_outs: dict[str, str] = {}
+                for target in targets:
+                    if target == "native" and vcvars is not None:
+                        run_cmd(f'call "{vcvars}" >nul && moon check --target native --deny-warn', cwd=app, shell=True)
+                        proc = run_cmd(f'call "{vcvars}" >nul && moon run . --target native', cwd=app, shell=True)
+                    else:
+                        run_cmd(["moon", "check", "--target", target, "--deny-warn"], cwd=app)
+                        proc = run_cmd(["moon", "run", ".", "--target", target], cwd=app)
+                    block_outs[target] = proc.stdout.strip()
+                if len(set(block_outs.values())) != 1:
+                    raise RuntimeError(f"README block #{idx} diverged across targets: {block_outs}")
+                out_str = next(iter(block_outs.values()))
+                readme_outputs.append(out_str)
+                print(f"  - README block #{idx} ({','.join(targets)}): PASS | {out_str!r}")
+
     moon_version = run_cmd(["moon", "version", "--all"], cwd=REPO_ROOT).stdout.replace("\r\n", "\n").strip()
     evidence = {
         "verifiedAtUtc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -276,6 +324,8 @@ def main() -> int:
         "targets": targets,
         "crossTargetExactParity": True,
         "output": next(iter(unique_outs)),
+        "readmeReplayAgainstRegistry": readme_outputs is not None,
+        "readmeReplayOutputs": readme_outputs,
         "moonViewStatus": view_data.get("status"),
         "moonViewResult": view_data.get("result"),
     }
