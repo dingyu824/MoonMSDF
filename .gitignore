@@ -7,3 +7,7 @@ __pycache__/
 *.pyc
 artifacts/
 *.tmp
+web/exchange.js
+web/dejavu_sans_subset.ttf
+web/LICENSE_DEJAVU.txt
+web/presets.json

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MoonMSDF Studio — Pure MoonBit MSDF / MTSDF Playground</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">MSDF</div>
+      <div>
+        <h1>MoonMSDF Interactive Studio</h1>
+        <p class="subtitle">
+          100% client-side pure MoonBit (<code>dingyu824/moonmsdf</code>) · Zero external runtime dependencies
+        </p>
+      </div>
+    </div>
+    <nav class="nav-links">
+      <a href="https://github.com/dingyu824/MoonMSDF" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://mooncakes.io/docs/dingyu824/moonmsdf" target="_blank" rel="noopener">mooncakes.io</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="single" role="tab" aria-selected="true">
+        1. Single Glyph / SVG Lab
+      </button>
+      <button class="tab" data-tab="atlas" role="tab" aria-selected="false">
+        2. 101-Glyph MTSDF Atlas Studio
+      </button>
+    </div>
+
+    <!-- TAB 1: SINGLE GLYPH / SVG LAB -->
+    <section id="tab-single" class="panel active">
+      <div class="controls-grid">
+        <div class="card">
+          <h2>Vector Source</h2>
+          <div class="preset-bar" id="preset-bar"></div>
+
+          <div class="source-row">
+            <label class="field">
+              <span>DejaVu Sans Glyph</span>
+              <div class="inline-group">
+                <input id="glyph-char" type="text" value="&" maxlength="2" />
+                <button id="btn-run-glyph" class="btn secondary">Render Glyph</button>
+              </div>
+            </label>
+            <label class="field">
+              <span>Upload .svg or .ttf</span>
+              <input id="file-upload" type="file" accept=".svg,.ttf" />
+            </label>
+          </div>
+
+          <label class="field">
+            <span>SVG <code>&lt;path d="..."&gt;</code> or <code>&lt;svg&gt;</code> XML</span>
+            <textarea id="svg-input" rows="3" spellcheck="false"></textarea>
+          </label>
+          <div class="actions">
+            <button id="btn-run-svg" class="btn primary">Generate from SVG</button>
+            <button id="btn-dl-png" class="btn secondary">Download MTSDF PNG</button>
+            <button id="btn-dl-json" class="btn secondary">Download Compare JSON</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Field &amp; Shader Controls</h2>
+          <div class="sliders">
+            <label class="field">
+              <span>Field Size: <strong id="val-size">32×32</strong></span>
+              <select id="ctrl-size">
+                <option value="16">16 × 16</option>
+                <option value="24">24 × 24</option>
+                <option value="32" selected>32 × 32</option>
+                <option value="48">48 × 48</option>
+                <option value="64">64 × 64</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>px_range: <strong id="val-pxrange">4.0</strong></span>
+              <input id="ctrl-pxrange" type="range" min="2" max="8" step="0.5" value="4" />
+            </label>
+            <label class="field">
+              <span>Preview Zoom: <strong id="val-zoom">8× (256px)</strong></span>
+              <input id="ctrl-zoom" type="range" min="2" max="16" step="1" value="8" />
+            </label>
+            <label class="field">
+              <span>MTSDF Alpha Outline: <strong id="val-outline">0.00</strong></span>
+              <input id="ctrl-outline" type="range" min="0" max="0.4" step="0.02" value="0" />
+            </label>
+            <label class="field">
+              <span>Edge Coloring</span>
+              <select id="ctrl-coloring">
+                <option value="simple" selected>Simple (Chlumský)</option>
+                <option value="ink_trap">Ink-Trap</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Fill Rule</span>
+              <select id="ctrl-fillrule">
+                <option value="nonzero" selected>NonZero</option>
+                <option value="evenodd">EvenOdd</option>
+              </select>
+            </label>
+          </div>
+          <div id="single-status" class="status-bar">Loading MoonMSDF engine...</div>
+        </div>
+      </div>
+
+      <div class="compare-grid">
+        <div class="tile-card">
+          <div class="tile-header">
+            <span class="badge neutral">RGB MSDF Field</span>
+            <span id="meta-tex" class="meta">32×32 texels</span>
+          </div>
+          <canvas id="cv-tex" width="256" height="256"></canvas>
+          <p class="tile-foot">Nearest-neighbor view of encoded RGB distance channels</p>
+        </div>
+
+        <div class="tile-card">
+          <div class="tile-header">
+            <span class="badge coral">Single-Channel SDF</span>
+            <span id="meta-sdf" class="meta">—</span>
+          </div>
+          <canvas id="cv-sdf" width="256" height="256"></canvas>
+          <p class="tile-foot">Standard SDF rounds off sharp corners at low resolution</p>
+        </div>
+
+        <div class="tile-card">
+          <div class="tile-header">
+            <span class="badge amber">MSDF (No EC)</span>
+            <span id="meta-noec" class="meta">—</span>
+          </div>
+          <canvas id="cv-noec" width="256" height="256"></canvas>
+          <p class="tile-foot">Uncorrected channel clashes produce cracks on # / &amp; / É</p>
+        </div>
+
+        <div class="tile-card highlight">
+          <div class="tile-header">
+            <span class="badge emerald">MoonMSDF + 1-Lip EC</span>
+            <span id="meta-ec" class="meta">—</span>
+          </div>
+          <canvas id="cv-ec" width="256" height="256"></canvas>
+          <p class="tile-foot" id="foot-ec">Crisp corners + zero cracks (slide Outline to test MTSDF Alpha)</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 101-GLYPH ATLAS STUDIO -->
+    <section id="tab-atlas" class="panel">
+      <div class="card">
+        <h2>TrueType Multi-Glyph Atlas Packing (MaxRects)</h2>
+        <div class="atlas-controls">
+          <label class="field">
+            <span>Charset</span>
+            <select id="atlas-charset">
+              <option value="ascii+accents" selected>ASCII + 6 Composites (101 glyphs)</option>
+              <option value="ascii">Printable ASCII (95 glyphs)</option>
+              <option value="custom">Custom String</option>
+            </select>
+          </label>
+          <label class="field" id="atlas-custom-wrap" style="display:none;">
+            <span>Custom Characters</span>
+            <input id="atlas-custom" type="text" value="MoonMSDF 0.1.2! #&amp;ÉÄÜ" />
+          </label>
+          <label class="field">
+            <span>Glyph Size</span>
+            <select id="atlas-glyph-size">
+              <option value="24">24 × 24</option>
+              <option value="32" selected>32 × 32</option>
+              <option value="48">48 × 48</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Mode</span>
+            <select id="atlas-mode">
+              <option value="mtsdf" selected>RGBA MTSDF</option>
+              <option value="msdf">RGB MSDF</option>
+            </select>
+          </label>
+          <label class="field checkbox-field">
+            <input id="atlas-pot" type="checkbox" />
+            <span>Power-of-Two Canvas</span>
+          </label>
+        </div>
+        <div class="actions">
+          <button id="btn-build-atlas" class="btn primary">Build Atlas in Browser</button>
+          <button id="btn-dl-atlas-png" class="btn secondary" disabled>Download Atlas PNG</button>
+          <button id="btn-dl-atlas-json" class="btn secondary" disabled>Download Manifest JSON</button>
+        </div>
+        <div id="atlas-status" class="status-bar">Click "Build Atlas in Browser" to pack 101 DejaVu Sans glyphs client-side.</div>
+      </div>
+
+      <div class="atlas-view-grid">
+        <div class="tile-card">
+          <div class="tile-header">
+            <span class="badge emerald">RGB MSDF Atlas</span>
+            <span class="meta" id="atlas-dim">Hover a glyph cell to inspect UV</span>
+          </div>
+          <div class="atlas-canvas-wrap">
+            <canvas id="cv-atlas-rgb" width="342" height="342"></canvas>
+          </div>
+        </div>
+        <div class="tile-card">
+          <div class="tile-header">
+            <span class="badge sky">Alpha True-SDF Channel</span>
+            <span class="meta">For outlines, shadows &amp; glows</span>
+          </div>
+          <div class="atlas-canvas-wrap">
+            <canvas id="cv-atlas-alpha" width="342" height="342"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Selected Glyph Manifest Entry</h2>
+        <pre id="atlas-inspector" class="code-box">Hover or click any glyph cell in the RGB atlas above to inspect its MaxRects bounds and normalized UV coordinates.</pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Powered by <strong>dingyu824/moonmsdf</strong> (MIT) compiled with <code>moonc v1.0.0-rc3</code> ·
+    Built-in fixture font: DejaVu Sans 2.35 subset (<a href="./LICENSE_DEJAVU.txt" target="_blank">Bitstream Vera / DejaVu License</a>)
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
