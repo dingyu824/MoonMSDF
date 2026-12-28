@@ -18,6 +18,7 @@ pub(all) struct ByteBitmap {
 } derive(Eq, Debug)
 
 ///|
+/// Allocates a `width x height` floating-point bitmap with `channels` (`1`, `3`, or `4`) initialized to `fill`.
 pub fn FloatBitmap::new(
   width : Int,
   height : Int,
@@ -41,6 +42,7 @@ pub fn FloatBitmap::new(
 }
 
 ///|
+/// Returns an independent deep copy of this floating-point bitmap.
 pub fn FloatBitmap::clone(self : FloatBitmap) -> FloatBitmap {
   let copy : Array[Double] = Array(capacity=self.data.length())
   for v in self.data {
@@ -55,11 +57,13 @@ pub fn FloatBitmap::clone(self : FloatBitmap) -> FloatBitmap {
 }
 
 ///|
+/// Computes the flat array offset for pixel `(x, y)` and channel `c`.
 pub fn FloatBitmap::index(self : FloatBitmap, x : Int, y : Int, c : Int) -> Int {
   (y * self.width + x) * self.channels + c
 }
 
 ///|
+/// Reads the floating-point sample at pixel `(x, y)` and channel `c`.
 pub fn FloatBitmap::get(
   self : FloatBitmap,
   x : Int,
@@ -70,6 +74,7 @@ pub fn FloatBitmap::get(
 }
 
 ///|
+/// Writes `val` to pixel `(x, y)` and channel `c`.
 pub fn FloatBitmap::set(
   self : FloatBitmap,
   x : Int,
@@ -81,6 +86,7 @@ pub fn FloatBitmap::set(
 }
 
 ///|
+/// Writes the RGB channels `(r, g, b)` at pixel `(x, y)`.
 pub fn FloatBitmap::set_rgb(
   self : FloatBitmap,
   x : Int,
@@ -96,6 +102,7 @@ pub fn FloatBitmap::set_rgb(
 }
 
 ///|
+/// Writes the RGBA channels `(r, g, b, a)` at pixel `(x, y)`.
 pub fn FloatBitmap::set_rgba(
   self : FloatBitmap,
   x : Int,
@@ -137,6 +144,7 @@ pub fn FloatBitmap::to_byte_bitmap(self : FloatBitmap) -> ByteBitmap {
 }
 
 ///|
+/// Allocates an 8-bit `width x height` bitmap with `channels` (`1`, `3`, or `4`) initialized to `fill`.
 pub fn ByteBitmap::new(
   width : Int,
   height : Int,
@@ -156,11 +164,13 @@ pub fn ByteBitmap::new(
 }
 
 ///|
+/// Reads the 8-bit sample at pixel `(x, y)` and channel `c`.
 pub fn ByteBitmap::get(self : ByteBitmap, x : Int, y : Int, c : Int) -> Byte {
   self.data[(y * self.width + x) * self.channels + c]
 }
 
 ///|
+/// Writes an 8-bit sample `val` to pixel `(x, y)` and channel `c`.
 pub fn ByteBitmap::set(
   self : ByteBitmap,
   x : Int,

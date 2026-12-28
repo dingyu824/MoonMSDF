@@ -12,6 +12,7 @@ pub(all) enum EdgeColor {
 } derive(Eq, Debug)
 
 ///|
+/// Converts an `EdgeColor` to its 3-bit RGB mask (`0..7`).
 pub fn EdgeColor::to_bits(self : EdgeColor) -> Int {
   match self {
     Black => 0
@@ -26,6 +27,7 @@ pub fn EdgeColor::to_bits(self : EdgeColor) -> Int {
 }
 
 ///|
+/// Converts the lower 3 bits of `bits` into an `EdgeColor`.
 pub fn EdgeColor::from_bits(bits : Int) -> EdgeColor {
   match bits & 7 {
     0 => Black
@@ -40,31 +42,37 @@ pub fn EdgeColor::from_bits(bits : Int) -> EdgeColor {
 }
 
 ///|
+/// Returns `true` if the Red channel bit is enabled.
 pub fn EdgeColor::has_red(self : EdgeColor) -> Bool {
   (self.to_bits() & 1) != 0
 }
 
 ///|
+/// Returns `true` if the Green channel bit is enabled.
 pub fn EdgeColor::has_green(self : EdgeColor) -> Bool {
   (self.to_bits() & 2) != 0
 }
 
 ///|
+/// Returns `true` if the Blue channel bit is enabled.
 pub fn EdgeColor::has_blue(self : EdgeColor) -> Bool {
   (self.to_bits() & 4) != 0
 }
 
 ///|
+/// Bitwise RGB channel intersection (`self & other`).
 pub fn EdgeColor::bit_and(self : EdgeColor, other : EdgeColor) -> EdgeColor {
   EdgeColor::from_bits(self.to_bits() & other.to_bits())
 }
 
 ///|
+/// Bitwise RGB channel union (`self | other`).
 pub fn EdgeColor::bit_or(self : EdgeColor, other : EdgeColor) -> EdgeColor {
   EdgeColor::from_bits(self.to_bits() | other.to_bits())
 }
 
 ///|
+/// Bitwise RGB channel exclusive-or (`self ^ other`).
 pub fn EdgeColor::bit_xor(self : EdgeColor, other : EdgeColor) -> EdgeColor {
   EdgeColor::from_bits(self.to_bits() ^ other.to_bits())
 }
@@ -89,6 +97,7 @@ pub(all) enum EdgeSegment {
 } derive(Eq, Debug)
 
 ///|
+/// Constructs a linear edge segment from `p0` to `p1`.
 pub fn EdgeSegment::linear(
   p0 : @geom.Vec2,
   p1 : @geom.Vec2,
@@ -98,6 +107,7 @@ pub fn EdgeSegment::linear(
 }
 
 ///|
+/// Constructs a quadratic Bézier edge segment with control points `(p0, p1, p2)`.
 pub fn EdgeSegment::quadratic(
   p0 : @geom.Vec2,
   p1 : @geom.Vec2,
@@ -108,6 +118,7 @@ pub fn EdgeSegment::quadratic(
 }
 
 ///|
+/// Constructs a cubic Bézier edge segment with control points `(p0, p1, p2, p3)`.
 pub fn EdgeSegment::cubic(
   p0 : @geom.Vec2,
   p1 : @geom.Vec2,
@@ -119,6 +130,7 @@ pub fn EdgeSegment::cubic(
 }
 
 ///|
+/// Returns the `EdgeColor` assigned to this edge segment.
 pub fn EdgeSegment::color(self : EdgeSegment) -> EdgeColor {
   match self {
     Linear(color~, ..) => color
@@ -128,6 +140,7 @@ pub fn EdgeSegment::color(self : EdgeSegment) -> EdgeColor {
 }
 
 ///|
+/// Returns a copy of this edge segment with its color replaced by `color`.
 pub fn EdgeSegment::with_color(
   self : EdgeSegment,
   color : EdgeColor,
@@ -140,6 +153,7 @@ pub fn EdgeSegment::with_color(
 }
 
 ///|
+/// Returns the start endpoint `point(0.0)` of this segment.
 pub fn EdgeSegment::start_point(self : EdgeSegment) -> @geom.Vec2 {
   match self {
     Linear(p0~, ..) => p0
@@ -149,6 +163,7 @@ pub fn EdgeSegment::start_point(self : EdgeSegment) -> @geom.Vec2 {
 }
 
 ///|
+/// Returns the end endpoint `point(1.0)` of this segment.
 pub fn EdgeSegment::end_point(self : EdgeSegment) -> @geom.Vec2 {
   match self {
     Linear(p1~, ..) => p1
@@ -158,6 +173,7 @@ pub fn EdgeSegment::end_point(self : EdgeSegment) -> @geom.Vec2 {
 }
 
 ///|
+/// Returns `true` if all control points of this segment have finite coordinates.
 pub fn EdgeSegment::is_finite(self : EdgeSegment) -> Bool {
   match self {
     Linear(p0~, p1~, ..) => p0.is_finite() && p1.is_finite()
@@ -169,6 +185,7 @@ pub fn EdgeSegment::is_finite(self : EdgeSegment) -> Bool {
 }
 
 ///|
+/// Returns `true` if all control points coincide within `1e-12` (zero-length degenerate edge).
 pub fn EdgeSegment::is_degenerate(self : EdgeSegment) -> Bool {
   let eps = 1.0e-12
   match self {
@@ -183,6 +200,7 @@ pub fn EdgeSegment::is_degenerate(self : EdgeSegment) -> Bool {
 }
 
 ///|
+/// Evaluates the parametric point at `t` in `[0, 1]`.
 pub fn EdgeSegment::point(self : EdgeSegment, t : Double) -> @geom.Vec2 {
   match self {
     Linear(p0~, p1~, ..) => @geom.eval_linear(p0, p1, t)
@@ -192,6 +210,7 @@ pub fn EdgeSegment::point(self : EdgeSegment, t : Double) -> @geom.Vec2 {
 }
 
 ///|
+/// Evaluates the tangent direction vector at `t` in `[0, 1]`.
 pub fn EdgeSegment::direction(self : EdgeSegment, t : Double) -> @geom.Vec2 {
   match self {
     Linear(p0~, p1~, ..) => p1.sub(p0)
@@ -201,6 +220,7 @@ pub fn EdgeSegment::direction(self : EdgeSegment, t : Double) -> @geom.Vec2 {
 }
 
 ///|
+/// Returns this edge segment reversed (`t -> 1 - t`), preserving its color.
 pub fn EdgeSegment::reverse(self : EdgeSegment) -> EdgeSegment {
   match self {
     Linear(p0~, p1~, color~) => Linear(p0=p1, p1=p0, color~)
@@ -211,6 +231,7 @@ pub fn EdgeSegment::reverse(self : EdgeSegment) -> EdgeSegment {
 }
 
 ///|
+/// Computes the exact signed distance and orthogonality from `origin` to this edge.
 pub fn EdgeSegment::signed_distance(
   self : EdgeSegment,
   origin : @geom.Vec2,
@@ -225,6 +246,7 @@ pub fn EdgeSegment::signed_distance(
 }
 
 ///|
+/// Computes the extended-tangent pseudo-distance from `origin` given its `signed_distance` result `res`.
 pub fn EdgeSegment::pseudo_distance(
   self : EdgeSegment,
   origin : @geom.Vec2,
@@ -510,6 +532,7 @@ pub(all) struct Contour {
 } derive(Eq, Debug)
 
 ///|
+/// Constructs a `Contour` from an ordered array of edge segments.
 pub fn Contour::new(edges : Array[EdgeSegment]) -> Contour {
   { edges, }
 }
@@ -538,6 +561,7 @@ pub fn Contour::winding(self : Contour) -> Int {
 }
 
 ///|
+/// Reverses contour traversal order and every edge direction (flipping winding sign).
 pub fn Contour::reverse(self : Contour) -> Contour {
   let n = self.edges.length()
   let rev : Array[EdgeSegment] = Array(capacity=n)
@@ -548,6 +572,7 @@ pub fn Contour::reverse(self : Contour) -> Contour {
 }
 
 ///|
+/// Computes the exact tight bounding box of all edges in this contour, or `None` if empty.
 pub fn Contour::bounds(self : Contour) -> @geom.Bounds? {
   if self.edges.is_empty() {
     return None
@@ -574,11 +599,13 @@ pub(all) struct Shape {
 } derive(Eq, Debug)
 
 ///|
+/// Constructs a `Shape` from closed `contours` and coordinate orientation flag `y_axis_up`.
 pub fn Shape::new(contours : Array[Contour], y_axis_up? : Bool = true) -> Shape {
   { contours, y_axis_up, }
 }
 
 ///|
+/// Returns the total number of edge segments across all contours.
 pub fn Shape::edge_count(self : Shape) -> Int {
   let mut n = 0
   for c in self.contours {
@@ -675,6 +702,7 @@ pub fn Shape::flip_y(self : Shape, mirror_y? : Double = 0.0) -> Shape {
 }
 
 ///|
+/// Computes the exact tight bounding box enclosing all contours, or `None` if empty.
 pub fn Shape::bounds(self : Shape) -> @geom.Bounds? {
   let mut acc : @geom.Bounds? = None
   for c in self.contours {
@@ -803,6 +831,7 @@ pub struct ShapeBuilder {
 }
 
 ///|
+/// Creates a new `ShapeBuilder` enforcing `limits`.
 pub fn ShapeBuilder::new(
   limits? : ResourceLimits = ResourceLimits::default(),
 ) -> ShapeBuilder {
@@ -865,6 +894,7 @@ fn ShapeBuilder::finish_open_contour(self : ShapeBuilder) -> Unit {
 }
 
 ///|
+/// Starts a new subpath at `(x, y)`, auto-closing any open contour.
 pub fn ShapeBuilder::move_to(
   self : ShapeBuilder,
   x : Double,
@@ -882,6 +912,7 @@ pub fn ShapeBuilder::move_to(
 }
 
 ///|
+/// Appends a linear segment from the current cursor to `(x, y)`.
 pub fn ShapeBuilder::line_to(
   self : ShapeBuilder,
   x : Double,
@@ -902,6 +933,7 @@ pub fn ShapeBuilder::line_to(
 }
 
 ///|
+/// Appends a quadratic Bézier segment with control point `(cx, cy)` and endpoint `(x, y)`.
 pub fn ShapeBuilder::quad_to(
   self : ShapeBuilder,
   cx : Double,
@@ -923,6 +955,7 @@ pub fn ShapeBuilder::quad_to(
 }
 
 ///|
+/// Appends a cubic Bézier segment with control points `(c1x, c1y)`, `(c2x, c2y)` and endpoint `(x, y)`.
 pub fn ShapeBuilder::cubic_to(
   self : ShapeBuilder,
   c1x : Double,
@@ -947,6 +980,7 @@ pub fn ShapeBuilder::cubic_to(
 }
 
 ///|
+/// Explicitly closes the current contour back to its starting point.
 pub fn ShapeBuilder::close(self : ShapeBuilder) -> ShapeBuilder {
   self.finish_open_contour()
   self.cursor = self.start
@@ -954,6 +988,7 @@ pub fn ShapeBuilder::close(self : ShapeBuilder) -> ShapeBuilder {
 }
 
 ///|
+/// Finalizes, normalizes, and validates the constructed `Shape`.
 pub fn ShapeBuilder::build(
   self : ShapeBuilder,
   y_axis_up? : Bool = true,

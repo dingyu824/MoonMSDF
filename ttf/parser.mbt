@@ -308,6 +308,7 @@ pub fn TtfFont::from_bytes(
 }
 
 ///|
+/// Returns font-wide vertical and unit metrics (`units_per_em`, `ascent`, `descent`, `line_gap`, `num_glyphs`).
 pub fn TtfFont::font_metrics(self : TtfFont) -> FontMetrics {
   self.metrics
 }

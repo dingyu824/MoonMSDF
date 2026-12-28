@@ -25,6 +25,7 @@ pub(all) struct ResourceLimits {
 } derive(Eq, Debug)
 
 ///|
+/// Returns default resource limits (`16 MiB` input, `4,096` contours, `65,536` edges, depth `16`, `4096x4096` pixels).
 pub fn ResourceLimits::default() -> ResourceLimits {
   {
     max_input_bytes: 16 * 1024 * 1024,
@@ -36,6 +37,7 @@ pub fn ResourceLimits::default() -> ResourceLimits {
 }
 
 ///|
+/// Validates that all configured resource limits are strictly positive.
 pub fn ResourceLimits::validate(
   self : ResourceLimits,
 ) -> Result[Unit, MsdfError] {

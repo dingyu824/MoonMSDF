@@ -27,6 +27,7 @@ pub(all) struct AtlasConfig {
 } derive(Eq, Debug)
 
 ///|
+/// Returns the default atlas packing and MTSDF generation configuration (`2048x2048` max, `cell_padding = 2`, `px_range = 4.0`).
 pub fn AtlasConfig::default() -> AtlasConfig {
   {
     max_width: 2048,

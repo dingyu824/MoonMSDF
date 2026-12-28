@@ -15,6 +15,7 @@ pub(all) struct ErrorCorrectionConfig {
 } derive(Eq, Debug)
 
 ///|
+/// Returns the default `EdgePriority` 1-Lipschitz bilinear error-correction configuration (`min_deviation_ratio = 10/9`).
 pub fn ErrorCorrectionConfig::default() -> ErrorCorrectionConfig {
   {
     mode: EdgePriority,

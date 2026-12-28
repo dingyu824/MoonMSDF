@@ -6,46 +6,55 @@ pub(all) struct Vec2 {
 } derive(Eq, Debug)
 
 ///|
+/// Creates a 2D vector `(x, y)`.
 pub fn Vec2::new(x : Double, y : Double) -> Vec2 {
   { x, y, }
 }
 
 ///|
+/// Returns the zero vector `(0.0, 0.0)`.
 pub fn Vec2::zero() -> Vec2 {
   { x: 0.0, y: 0.0, }
 }
 
 ///|
+/// Returns `true` if `v` is neither `NaN` nor infinite.
 pub fn is_finite_double(v : Double) -> Bool {
   !v.is_nan() && !v.is_inf()
 }
 
 ///|
+/// Returns `true` if both `x` and `y` coordinates are finite.
 pub fn Vec2::is_finite(self : Vec2) -> Bool {
   is_finite_double(self.x) && is_finite_double(self.y)
 }
 
 ///|
+/// Component-wise vector addition (`self + other`).
 pub fn Vec2::add(self : Vec2, other : Vec2) -> Vec2 {
   { x: self.x + other.x, y: self.y + other.y, }
 }
 
 ///|
+/// Component-wise vector subtraction (`self - other`).
 pub fn Vec2::sub(self : Vec2, other : Vec2) -> Vec2 {
   { x: self.x - other.x, y: self.y - other.y, }
 }
 
 ///|
+/// Scales both coordinates by scalar `s`.
 pub fn Vec2::scale(self : Vec2, s : Double) -> Vec2 {
   { x: self.x * s, y: self.y * s, }
 }
 
 ///|
+/// Returns the negated vector `(-x, -y)`.
 pub fn Vec2::neg(self : Vec2) -> Vec2 {
   { x: -self.x, y: -self.y, }
 }
 
 ///|
+/// Returns the 2D dot product `self.x * other.x + self.y * other.y`.
 pub fn Vec2::dot(self : Vec2, other : Vec2) -> Double {
   self.x * other.x + self.y * other.y
 }
@@ -57,16 +66,19 @@ pub fn Vec2::cross(self : Vec2, other : Vec2) -> Double {
 }
 
 ///|
+/// Returns the squared Euclidean length `x*x + y*y`.
 pub fn Vec2::length_sq(self : Vec2) -> Double {
   self.x * self.x + self.y * self.y
 }
 
 ///|
+/// Returns the Euclidean length `sqrt(x*x + y*y)`.
 pub fn Vec2::length(self : Vec2) -> Double {
   self.length_sq().sqrt()
 }
 
 ///|
+/// Returns the Euclidean distance between `self` and `other`.
 pub fn Vec2::distance_to(self : Vec2, other : Vec2) -> Double {
   self.sub(other).length()
 }
@@ -86,6 +98,7 @@ pub fn Vec2::normalize(self : Vec2, allow_zero? : Bool = false) -> Vec2 {
 }
 
 ///|
+/// Linearly interpolates from `self` (`t = 0`) to `other` (`t = 1`).
 pub fn Vec2::lerp(self : Vec2, other : Vec2, t : Double) -> Vec2 {
   { x: self.x + (other.x - self.x) * t, y: self.y + (other.y - self.y) * t, }
 }
@@ -100,6 +113,7 @@ pub(all) struct Bounds {
 } derive(Eq, Debug)
 
 ///|
+/// Constructs an axis-aligned bounding box from `(left, bottom, right, top)`.
 pub fn Bounds::new(
   left : Double,
   bottom : Double,
@@ -110,16 +124,19 @@ pub fn Bounds::new(
 }
 
 ///|
+/// Returns the horizontal extent `right - left`.
 pub fn Bounds::width(self : Bounds) -> Double {
   self.right - self.left
 }
 
 ///|
+/// Returns the vertical extent `top - bottom`.
 pub fn Bounds::height(self : Bounds) -> Double {
   self.top - self.bottom
 }
 
 ///|
+/// Expands this bounding box to include point `p`.
 pub fn Bounds::include_point(self : Bounds, p : Vec2) -> Bounds {
   {
     left: if p.x < self.left {
@@ -146,6 +163,7 @@ pub fn Bounds::include_point(self : Bounds, p : Vec2) -> Bounds {
 }
 
 ///|
+/// Returns the smallest bounding box enclosing both `self` and `other`.
 pub fn Bounds::union(self : Bounds, other : Bounds) -> Bounds {
   {
     left: if other.left < self.left {
@@ -203,11 +221,13 @@ pub(all) struct SignedDistance {
 } derive(Eq, Debug)
 
 ///|
+/// Returns an initial sentinel `SignedDistance` far outside (`-1e240`, orthogonality `0`).
 pub fn SignedDistance::infinite() -> SignedDistance {
   { distance: -1.0e240, orthogonality: 0.0, }
 }
 
 ///|
+/// Constructs a `SignedDistance` from signed `distance` and `orthogonality`.
 pub fn SignedDistance::new(
   distance : Double,
   orthogonality : Double,
@@ -243,11 +263,13 @@ pub(all) struct Projection {
 } derive(Eq, Debug)
 
 ///|
+/// Constructs an affine `Projection` with per-axis `scale` and `translate`.
 pub fn Projection::new(scale : Vec2, translate : Vec2) -> Projection {
   { scale, translate, }
 }
 
 ///|
+/// Maps a shape-space coordinate `coord` into pixel space.
 pub fn Projection::project(self : Projection, coord : Vec2) -> Vec2 {
   {
     x: self.scale.x * (coord.x + self.translate.x),
@@ -256,6 +278,7 @@ pub fn Projection::project(self : Projection, coord : Vec2) -> Vec2 {
 }
 
 ///|
+/// Maps a pixel-space coordinate `pixel` back into shape space.
 pub fn Projection::unproject(self : Projection, pixel : Vec2) -> Vec2 {
   {
     x: pixel.x / self.scale.x - self.translate.x,
@@ -310,11 +333,13 @@ pub(all) struct DistanceRange {
 } derive(Eq, Debug)
 
 ///|
+/// Constructs a symmetric `DistanceRange` spanning `[-width/2, +width/2]`.
 pub fn DistanceRange::symmetric(width : Double) -> DistanceRange {
   { lower: -0.5 * width, upper: 0.5 * width, }
 }
 
 ///|
+/// Converts a pixel-space range `px_range` and projection `scale` into a shape-space `DistanceRange`.
 pub fn DistanceRange::from_px_range(
   px_range : Double,
   scale : Vec2,
@@ -329,6 +354,7 @@ pub fn DistanceRange::from_px_range(
 }
 
 ///|
+/// Maps shape-space signed `distance` linearly into `[0, 1]` with `0.5` on the exact boundary.
 pub fn DistanceRange::map(self : DistanceRange, distance : Double) -> Double {
   let span = self.upper - self.lower
   if span == 0.0 {
@@ -339,11 +365,13 @@ pub fn DistanceRange::map(self : DistanceRange, distance : Double) -> Double {
 }
 
 ///|
+/// Returns the total width `upper - lower` of the distance range.
 pub fn DistanceRange::width(self : DistanceRange) -> Double {
   self.upper - self.lower
 }
 
 ///|
+/// Clamps `v` into the closed interval `[lo, hi]`.
 pub fn clamp(v : Double, lo : Double, hi : Double) -> Double {
   if v < lo {
     lo
@@ -355,6 +383,7 @@ pub fn clamp(v : Double, lo : Double, hi : Double) -> Double {
 }
 
 ///|
+/// Returns the median of three floating-point values `(a, b, c)` — the core MSDF reconstruction operator.
 pub fn median3(a : Double, b : Double, c : Double) -> Double {
   let max_ab = if a > b { a } else { b }
   let min_ab = if a < b { a } else { b }
@@ -367,6 +396,7 @@ pub fn median3(a : Double, b : Double, c : Double) -> Double {
 }
 
 ///|
+/// Returns `+1.0` for `v >= 0.0` and `-1.0` for `v < 0.0` (never zero).
 pub fn sign_nonzero(v : Double) -> Double {
   if v >= 0.0 {
     1.0
