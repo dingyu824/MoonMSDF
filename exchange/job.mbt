@@ -15,29 +15,37 @@ fn write_escaped(sb : StringBuilder, s : String) -> Unit {
 }
 
 ///|
-fn bytes_to_hex(bytes : Array[Byte]) -> String {
-  let hex = [
+let hex_byte_table : FixedArray[String] = {
+  let digits = [
     '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 'e', 'f',
   ]
-  let sb = StringBuilder()
-  for b in bytes {
-    let v = b.to_int()
-    sb.write_char(hex[(v >> 4) & 0xF])
-    sb.write_char(hex[v & 0xF])
-  }
-  sb.to_string()
+  FixedArray::makei(256, fn(i) {
+    let sb = StringBuilder(size_hint=2)
+    sb.write_char(digits[(i >> 4) & 0xF])
+    sb.write_char(digits[i & 0xF])
+    sb.to_string()
+  })
 }
 
 ///|
-fn hex_nibble(c : Char) -> Int? {
-  if c >= '0' && c <= '9' {
-    Some(c.to_int() - '0'.to_int())
-  } else if c >= 'a' && c <= 'f' {
-    Some(10 + c.to_int() - 'a'.to_int())
-  } else if c >= 'A' && c <= 'F' {
-    Some(10 + c.to_int() - 'A'.to_int())
+fn write_hex_json_string(sb : StringBuilder, bytes : Array[Byte]) -> Unit {
+  sb.write_char('"')
+  for b in bytes {
+    sb.write_string(hex_byte_table[b.to_int() & 0xFF])
+  }
+  sb.write_char('"')
+}
+
+///|
+fn hex_nibble_code(code : Int) -> Int {
+  if code >= 48 && code <= 57 {
+    code - 48
+  } else if code >= 97 && code <= 102 {
+    10 + code - 97
+  } else if code >= 65 && code <= 70 {
+    10 + code - 65
   } else {
-    None
+    -1
   }
 }
 
@@ -46,22 +54,24 @@ fn hex_to_bytes(
   s : String,
   max_bytes : Int,
 ) -> Result[Array[Byte], @shape.MsdfError] {
-  let chars = s.to_array()
-  if (chars.length() & 1) != 0 {
+  let len = s.length()
+  if (len & 1) != 0 {
     return Err(InvalidConfig("hex string length must be even"))
   }
-  let out_len = chars.length() / 2
+  let out_len = len / 2
   if out_len > max_bytes {
     return Err(
       BudgetExceeded("decoded hex bytes \{out_len} exceed max_input_bytes"),
     )
   }
   let out : Array[Byte] = Array(capacity=out_len)
-  for i = 0; i < chars.length(); i = i + 2 {
-    match (hex_nibble(chars[i]), hex_nibble(chars[i + 1])) {
-      (Some(hi), Some(lo)) => out.push(((hi << 4) | lo).to_byte())
-      _ => return Err(InvalidConfig("invalid hex character at offset \{i}"))
+  for i = 0; i < len; i = i + 2 {
+    let hi = hex_nibble_code(s[i].to_int())
+    let lo = hex_nibble_code(s[i + 1].to_int())
+    if hi < 0 || lo < 0 {
+      return Err(InvalidConfig("invalid hex character at offset \{i}"))
     }
+    out.push(((hi << 4) | lo).to_byte())
   }
   Ok(out)
 }
@@ -316,7 +326,12 @@ fn run_single_job(
     Ok(g) => g
   }
 
-  let sb = StringBuilder()
+  let single_hint = if include_png {
+    gen.bitmap.width * gen.bitmap.height * gen.bitmap.channels * 2 + 512
+  } else {
+    512
+  }
+  let sb = StringBuilder(size_hint=single_hint)
   sb.write_string("{\"ok\":true,\"task\":\"single\",\"mode\":")
   write_escaped(sb, mode_str)
   sb.write_string(
@@ -365,7 +380,7 @@ fn run_single_job(
       Ok(p) => p
     }
     sb.write_string(",\"pngHex\":")
-    write_escaped(sb, bytes_to_hex(png))
+    write_hex_json_string(sb, png)
   }
   sb.write_string("}")
   sb.to_string()
@@ -687,16 +702,30 @@ fn run_atlas_job(
       }
   }
 
-  let sb = StringBuilder()
-  sb.write_string("{\"ok\":true,\"task\":\"atlas\",\"manifest\":")
-  sb.write_string(atlas_res.to_manifest_json())
-  if include_png {
-    let png = match atlas_res.encode_png(limits~) {
+  let manifest_json = atlas_res.to_manifest_json()
+  let png_opt : Array[Byte]? = if include_png {
+    match atlas_res.encode_png(limits~) {
       Err(e) => return format_msdf_error(e)
-      Ok(p) => p
+      Ok(p) => Some(p)
     }
-    sb.write_string(",\"pngHex\":")
-    write_escaped(sb, bytes_to_hex(png))
+  } else {
+    None
+  }
+  let hint = manifest_json.length() +
+    64 +
+    (match png_opt {
+      Some(p) => p.length() * 2 + 16
+      None => 0
+    })
+  let sb = StringBuilder(size_hint=hint)
+  sb.write_string("{\"ok\":true,\"task\":\"atlas\",\"manifest\":")
+  sb.write_string(manifest_json)
+  match png_opt {
+    Some(png) => {
+      sb.write_string(",\"pngHex\":")
+      write_hex_json_string(sb, png)
+    }
+    None => ()
   }
   sb.write_string("}")
   sb.to_string()
@@ -722,25 +751,27 @@ pub fn run_job_json(
   let mut depth = 0
   let mut in_str = false
   let mut esc = false
-  for c in input.to_array() {
+  let input_len = input.length()
+  for i = 0; i < input_len; i = i + 1 {
+    let code = input[i].to_int()
     if in_str {
       if esc {
         esc = false
-      } else if c == '\\' {
+      } else if code == 92 {
         esc = true
-      } else if c == '"' {
+      } else if code == 34 {
         in_str = false
       }
-    } else if c == '"' {
+    } else if code == 34 {
       in_str = true
-    } else if c == '{' || c == '[' {
+    } else if code == 123 || code == 91 {
       depth += 1
       if depth > 64 {
         return format_error_json(
           "BUDGET_EXCEEDED", "JSON nesting depth exceeds limit (64)",
         )
       }
-    } else if c == '}' || c == ']' {
+    } else if code == 125 || code == 93 {
       if depth > 0 {
         depth -= 1
       }
