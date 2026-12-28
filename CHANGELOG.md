@@ -4,6 +4,25 @@ All notable changes to `dingyu824/moonmsdf` will be documented in this file.
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-28
+
+Toolchain upgrade to **`moonc v1.0.0-rc3+59b6157b9`** / **`moon 0.1.20261218`**, 4-target debug+release cross-OS CI, `.moonignore` package hygiene, and zero-dependency interactive Browser Studio.
+
+### Changed
+- **MoonBit 1.0.0-rc3 Migration (`21bbdfc`)**:
+  - Migrated all packages and examples to canonical `moonc v1.0.0-rc3` syntax (`#derive(...)`, `param~` default arguments, `Int32`, refreshed `.mbti` interfaces).
+  - Replaced deprecated `StringBuilder(size_hint=...)` with `StringBuilder(capacity=...)` and replaced `link.js.exports` with `pkgtype(kind: "foreign_library")` + `#export_name("run_job_json")`.
+  - Cleaned `ttf.TtfFont` visibility and removed `warnings = "-implicit_impl_as_method"` from `moon.mod` — the entire workspace builds and tests across all 4 targets (`wasm`, `wasm-gc`, `js`, `native`) in both debug and release modes with `--deny-warn` and zero warning suppressions.
+- **CI, Packaging & Verifier Upgrade (`93795a6`)**:
+  - Upgraded `.github/workflows/ci.yml` to run on `ubuntu-latest`, `macos-latest`, and `windows-latest` with `moonc >= 1.0.0-rc3`, executing `moon check --target all --deny-warn`, `moon test --target all --deny-warn`, `moon test --target all --release --deny-warn`, all 5 examples across all 4 targets, JS CLI checks, `readme_check.py --source archive`, and `moon package`.
+  - Added `.moonignore` excluding `_build/`, `.mooncakes/`, `web/`, `scripts/`, and `__pycache__/` from published `mooncakes.io` archives (enforced automatically in `tools/verify_all.py`).
+  - Extended `tools/verify_m1.py`, `tools/verify_all.py`, `tools/readme_check.py`, and `tools/registry_consumer.py` to verify all **4 targets** (`wasm`, `wasm-gc`, `js`, `native`).
+
+### Added
+- **Interactive Browser Studio & GitHub Pages (`e907d3e`)**:
+  - Added zero-dependency `web/` Interactive Browser Studio (`web/index.html`, `web/styles.css`, `web/app.js`) powered directly by MoonBit-compiled `exchange.js`, supporting real-time SVG `<path>` / TrueType `.ttf` (built-in DejaVu Sans subset or drag-and-drop `.ttf`) MSDF/MTSDF generation, side-by-side SDF vs. MSDF reconstruction, live outline/shadow shader preview, 101-glyph interactive RGBA MTSDF Atlas Inspector, and PNG/JSON export.
+  - Added `scripts/build-web.py`, `scripts/build-web.sh`, and `.github/workflows/pages.yml` for reproducible GitHub Pages deployment (`https://dingyu824.github.io/MoonMSDF/`).
+
 ## [0.1.1] - 2026-12-28
 
 Polish, memory/serialization optimization, full public API documentation, visual showcase, and live registry README replay release.

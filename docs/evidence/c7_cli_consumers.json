@@ -1,5 +1,5 @@
 {
-  "moduleVersion": "0.1.1",
+  "moduleVersion": "0.1.2",
   "cliUnicodeAndSpacePathPassed": true,
   "cliOverwriteProtectionPassed": true,
   "jsonNestingDepthLimitPassed": true,
@@ -7,20 +7,23 @@
   "gitArchiveConsumer": {
     "label": "git_archive",
     "targets": [
-      "js",
+      "wasm",
       "wasm-gc",
+      "js",
       "native"
     ],
     "output": "CONSUMER_OK png=852 iou=1"
   },
-  "moonPackageZipName": "dingyu824-moonmsdf-0.1.1.zip",
-  "moonPackageZipBytes": 433826,
-  "moonPackageZipSha256": "750e4cc752fd19bad713f2b43e0b9b6f064f52fa81da2cd2dd99fad78225ce4c",
+  "moonPackageZipName": "dingyu824-moonmsdf-0.1.2.zip",
+  "moonPackageZipBytes": 435894,
+  "moonPackageZipSha256": "2d2f697e4c17f135585f6fd803973948ba82bade785f1b90ce44e25c22a77aa0",
+  "moonIgnoreWebScriptsExcluded": true,
   "moonPackageConsumer": {
     "label": "moon_package",
     "targets": [
-      "js",
+      "wasm",
       "wasm-gc",
+      "js",
       "native"
     ],
     "output": "CONSUMER_OK png=852 iou=1"

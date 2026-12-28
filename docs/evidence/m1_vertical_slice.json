@@ -2,8 +2,9 @@
   "milestone": "M1",
   "cross_target_exact_parity": true,
   "targets_verified": [
-    "js",
+    "wasm",
     "wasm-gc",
+    "js",
     "native"
   ],
   "metrics_32x32_to_256x256": {

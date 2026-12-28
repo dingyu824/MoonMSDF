@@ -3,7 +3,7 @@
 
 Runs 7 stages and writes machine-readable evidence under `docs/evidence/`:
   1. Toolchain check: moon fmt --check, JS release build, moon test --deny-warn
-     (js, wasm-gc, native), and 5 runnable examples.
+     (wasm, wasm-gc, js, native in debug & release), and 5 runnable examples.
   2. C1 SVG parser report (`c1_svg_report.json`): all 6 SVG icons, full W3C path
      command suite (M/L/H/V/Q/T/C/S/A/Z upper/lower + packed arc flags), circle
      arc reconstruction check, and negative malformed-input rejections.
@@ -15,7 +15,7 @@ Runs 7 stages and writes machine-readable evidence under `docs/evidence/`:
   4. C3/C4 geometry, coloring, cross-backend parity & EC probe
      (`c3_distance_coloring.json`, `c4_fields_ec.json`): 121-point exact/refined
      Python reference comparison for linear/quadratic/cubic Bezier distances,
-     Simple & Ink-Trap coloring invariants (incl. tear-drop subdivision), 3-target
+     Simple & Ink-Trap coloring invariants (incl. tear-drop subdivision), 4-target
      exact PNG parity across all 4 modes (SDF/PSDF/MSDF/MTSDF), NonZero vs EvenOdd,
      overlapping '+' contour, injected bilinear spike repair, and negative bounds.
   5. C5 101-glyph DejaVu Sans RGBA MTSDF Atlas (`c5_atlas_check.json`): Pillow
@@ -27,7 +27,7 @@ Runs 7 stages and writes machine-readable evidence under `docs/evidence/`:
   7. C7 CLI edge cases, README replay & 2-layer consumers (`c7_cli_consumers.json`):
      non-repo CWD, Chinese+space paths, overwrite guard, deep JSON guard, README
      code-block replay, plus `git archive` and `moon package` ZIP consumers across
-     js/wasm-gc/native.
+     wasm/wasm-gc/js/native.
 """
 
 from __future__ import annotations
@@ -759,7 +759,7 @@ def parse_probe_output(text: str) -> dict:
 
 
 def stage4_c3_c4_probe() -> tuple[dict, dict]:
-    print("[Stage 4/7] C3/C4: Running 3-target geometry, coloring, parity & EC probe...")
+    print("[Stage 4/7] C3/C4: Running 4-target geometry, coloring, parity & EC probe...")
     ver = read_module_version()
     with tempfile.TemporaryDirectory(prefix="moonmsdf_probe_") as td:
         root = Path(td)
@@ -920,7 +920,7 @@ def stage4_c3_c4_probe() -> tuple[dict, dict]:
         f"cubic={max_cub_err:.2e}; cross-target diff={max_cross_float_diff:.2e}."
     )
     print(
-        f"  - C4 4-mode PNG parity=EXACT across js/wasm-gc/native; injected spike "
+        f"  - C4 4-mode PNG parity=EXACT across wasm/wasm-gc/js/native; injected spike "
         f"{js['spike']['fp_before']} -> {js['spike']['fp_after']} px (corrected={js['spike']['corrected']})."
     )
     return c3_evidence, c4_evidence
@@ -1279,7 +1279,7 @@ def stage7_cli_edge_cases_and_consumers() -> dict:
         with zipfile.ZipFile(tar_path) as zf:
             zf.extractall(src_dir)
         git_consumer = run_consumer_test(src_dir, "git_archive")
-        print(f"  - Layer 1 (git archive) consumer passed on js/wasm-gc/native: {git_consumer['output']}")
+        print(f"  - Layer 1 (git archive) consumer passed on wasm/wasm-gc/js/native: {git_consumer['output']}")
 
     # Layer 2 consumer: real `moon package` archive
     with tempfile.TemporaryDirectory(prefix="moonmsdf_pkg_") as td:
@@ -1299,13 +1299,18 @@ def stage7_cli_edge_cases_and_consumers() -> dict:
                 assert any(n == required or n.endswith("/" + required) for n in names), (
                     f"Missing required file {required} in moon package ZIP"
                 )
+            leaked_ignored = [
+                n for n in sorted(names)
+                if n.startswith("web/") or "/web/" in n or n.startswith("scripts/") or "/scripts/" in n
+            ]
+            assert not leaked_ignored, f".moonignore failed to exclude web/scripts: {leaked_ignored[:5]}"
             zf.extractall(unpack_dir)
         mod_files = list(unpack_dir.rglob("moon.mod"))
         assert len(mod_files) == 1, f"Expected 1 moon.mod in package zip, got {mod_files}"
         pkg_consumer = run_consumer_test(mod_files[0].parent, "moon_package")
         print(
             f"  - Layer 2 (moon package ZIP {pkg_out.name}, sha256={pkg_sha256[:12]}...) consumer passed on "
-            f"js/wasm-gc/native: {pkg_consumer['output']}"
+            f"wasm/wasm-gc/js/native (.moonignore verified): {pkg_consumer['output']}"
         )
 
     evidence = {
@@ -1318,6 +1323,7 @@ def stage7_cli_edge_cases_and_consumers() -> dict:
         "moonPackageZipName": pkg_out.name,
         "moonPackageZipBytes": pkg_out.stat().st_size,
         "moonPackageZipSha256": pkg_sha256,
+        "moonIgnoreWebScriptsExcluded": True,
         "moonPackageConsumer": pkg_consumer,
     }
     write_json(EVIDENCE_DIR / "c7_cli_consumers.json", evidence)

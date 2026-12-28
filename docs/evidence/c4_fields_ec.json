@@ -1,7 +1,8 @@
 {
   "targetsVerified": [
-    "js",
+    "wasm",
     "wasm-gc",
+    "js",
     "native"
   ],
   "fourModePngExactParity": true,

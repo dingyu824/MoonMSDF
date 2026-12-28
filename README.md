@@ -2,10 +2,11 @@
 
 [![CI](https://github.com/dingyu824/MoonMSDF/actions/workflows/ci.yml/badge.svg)](https://github.com/dingyu824/MoonMSDF/actions/workflows/ci.yml)
 [![Mooncakes](https://img.shields.io/badge/mooncakes.io-dingyu824%2Fmoonmsdf-orange)](https://mooncakes.io/docs/dingyu824/moonmsdf)
+[![Live Studio](https://img.shields.io/badge/Live%20Studio-GitHub%20Pages-0ea5e9)](https://dingyu824.github.io/MoonMSDF/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 ![Zero Dependencies](https://img.shields.io/badge/runtime%20deps-0-brightgreen)
 
-Pure MoonBit **Multi-Channel Signed Distance Field (SDF / PSDF / MSDF / MTSDF)** generator, SVG & TrueType outline extractor, 1-Lipschitz bilinear error-correction engine, MaxRects atlas packer, and reconstruction evaluator — with **zero third-party runtime dependencies** and bit-identical cross-backend execution across `native`, `js`, and `wasm-gc`.
+Pure MoonBit **Multi-Channel Signed Distance Field (SDF / PSDF / MSDF / MTSDF)** generator, SVG & TrueType outline extractor, 1-Lipschitz bilinear error-correction engine, MaxRects atlas packer, and reconstruction evaluator — with **zero third-party runtime dependencies** and bit-identical cross-backend execution across all 4 MoonBit targets (`wasm`, `wasm-gc`, `js`, and `native`).
 
 ## Why MoonMSDF?
 
@@ -14,7 +15,7 @@ Single-channel Signed Distance Fields (SDF) enable scalable GPU/WASM text and ve
 **MoonMSDF** implements Viktor Chlumský's multi-channel signed distance field architecture natively in pure MoonBit (no FreeType/TinyXML2/libpng/C++ FFI required):
 - **RGB MSDF** partitions contour edges into RGB channels so shaders reconstruct crisp corners with a single `median(r, g, b)` call even from `32×32` textures;
 - **RGBA MTSDF** additionally stores the true single-channel signed distance in Alpha for outlines, drop shadows, and glows;
-- **Built-in SVG & TrueType (`glyf`) parsers**, **MaxRects multi-glyph atlas packing + JSON manifest**, and **zero-dependency PNG export** work identically on `native`, `js`, and `wasm-gc`.
+- **Built-in SVG & TrueType (`glyf`) parsers**, **MaxRects multi-glyph atlas packing + JSON manifest**, and **zero-dependency PNG export** work identically on `wasm`, `wasm-gc`, `js`, and `native`.
 
 ## Visual Proof (Generated Directly by MoonMSDF)
 
@@ -33,7 +34,7 @@ All images below are produced directly from `dingyu824/moonmsdf`'s compiled Moon
 Add `dingyu824/moonmsdf` to your MoonBit project:
 
 ```powershell
-moon add dingyu824/moonmsdf@0.1.1
+moon add dingyu824/moonmsdf@0.1.2
 ```
 
 Then import the root facade in your `moon.pkg`:
@@ -44,7 +45,20 @@ import {
 }
 ```
 
-> Verified with pinned toolchain `moonc v0.10.14+7d59c7ec9` / `moon 0.1.20260920`.
+> Verified with **`moonc v1.0.0-rc3+59b6157b9`** / **`moon 0.1.20261218`** across all 4 targets (`wasm`, `wasm-gc`, `js`, `native`, debug & release, `--deny-warn`, zero warning suppressions) on Ubuntu, macOS, and Windows.
+
+## Interactive Browser Studio
+
+Try MoonMSDF directly in your browser (compiled from pure MoonBit to standalone browser ESM with zero runtime dependencies — no backend server required):
+
+- **Live Demo (GitHub Pages)**: [https://dingyu824.github.io/MoonMSDF/](https://dingyu824.github.io/MoonMSDF/)
+- **Features**: Live SVG `<path>` / TrueType `.ttf` (built-in DejaVu Sans or drag-and-drop custom `.ttf`) MSDF/MTSDF workbench with side-by-side SDF vs. MSDF reconstruction, real-time zoom/outline/shadow preview, 101-glyph interactive RGBA MTSDF Atlas Inspector, and one-click PNG / JSON export.
+- **Run locally**:
+
+```powershell
+python scripts/build-web.py
+python -m http.server 8765 -d web
+```
 
 ## Features & Packages
 
@@ -111,7 +125,7 @@ void main() {
 
 ### Runnable Examples
 
-All 5 examples compile and run across `js`, `wasm-gc`, and `native`:
+All 5 examples compile and run across `wasm`, `wasm-gc`, `js`, and `native`:
 
 ```powershell
 moon run examples/01_primitives --target js   # Programmatic ShapeBuilder -> MSDF + PNG
@@ -141,7 +155,7 @@ node tools/moonmsdf_cli.mjs compare --ttf testdata/fonts/dejavu_sans_subset.ttf 
 
 All claims below are backed by machine-readable JSON evidence under [docs/evidence/](./docs/evidence/) (full tables in [docs/REAL_ASSETS.md](./docs/REAL_ASSETS.md) and [docs/SCALE.md](./docs/SCALE.md)):
 
-- **Cross-backend parity, docs & tests**: **38** `--deny-warn` unit tests (covering immutability snapshots, AABB lower-bound invariants, `cmap` Format 12, monospace `hmtx`, `CompositeDepthExceeded`, `InkTrap`, and streaming `pngHex`), 100% public API doc-comment coverage across all 10 packages, and **5** runnable examples pass across `js`, `wasm-gc`, and `native`. All 4 field modes (`sdf`, `psdf`, `msdf`, `mtsdf`) emit byte-for-byte identical PNGs across all three backends, and 121-point Bézier distances match an independent Python golden-section reference within **`2.89e-15`** with **`0.0`** cross-target float diff ([c3_distance_coloring.json](./docs/evidence/c3_distance_coloring.json), [c4_fields_ec.json](./docs/evidence/c4_fields_ec.json)).
+- **Cross-backend parity, docs & tests**: **38** `--deny-warn` unit tests (covering immutability snapshots, AABB lower-bound invariants, `cmap` Format 12, monospace `hmtx`, `CompositeDepthExceeded`, `InkTrap`, and streaming `pngHex`), 100% public API doc-comment coverage across all 10 packages, and **5** runnable examples pass across all 4 targets (`wasm`, `wasm-gc`, `js`, `native`, debug & release, zero warning suppressions). All 4 field modes (`sdf`, `psdf`, `msdf`, `mtsdf`) emit byte-for-byte identical PNGs across all 4 backends, and 121-point Bézier distances match an independent Python golden-section reference within **`2.89e-15`** with **`0.0`** cross-target float diff ([c3_distance_coloring.json](./docs/evidence/c3_distance_coloring.json), [c4_fields_ec.json](./docs/evidence/c4_fields_ec.json)).
 - **TrueType parity vs Python `fontTools`**: **101/101** glyphs of `dejavu_sans_subset.ttf` (6 real composites `Â Ä Ç É Ñ Ü`, `2,011` points) — and **303/303** glyphs (`6,648` points) when optional `DejaVuSansMono.ttf` (`numHMetrics = 4`) and `DejaVuSerif.ttf` are present — match with **`0` mismatches** and **`0.0` font units max diff** ([c2_ttf_diff.json](./docs/evidence/c2_ttf_diff.json)).
 - **101-glyph DejaVu Sans RGBA MTSDF Atlas**: packs into `342×342` (`468,301` bytes PNG, SHA-256 `9ad5ee1642a18ec33d022d8b109467f9300b839e2a634980c6874399adf45454`), decoded by Pillow with 0 overlaps, power-of-two packing (`128×128`), and `ATLAS_OVERFLOW` guard ([c5_atlas_check.json](./docs/evidence/c5_atlas_check.json)).
 - **Two measured rounds of bit-exact optimization** (7-round ABBA benchmarks, **10/10 workloads SHA-256 identical** on both rounds, Node.js `v26.14.0`, [docs/SCALE.md](./docs/SCALE.md)):
@@ -155,15 +169,15 @@ All claims below are backed by machine-readable JSON evidence under [docs/eviden
 
 ```powershell
 moon fmt --check
-moon test --target js --deny-warn
-moon test --target wasm-gc --deny-warn
-moon test --target native --deny-warn
+moon check --target all --deny-warn
+moon test --target all --deny-warn
+moon test --target all --release --deny-warn
 python tools/verify_m1.py
 python tools/verify_all.py
 python tools/readme_check.py --target js
 python tools/benchmark.py --baseline 75a2121 --rounds 7
 python tools/render_showcase.py
-python tools/registry_consumer.py --version 0.1.1 --readme   # After publishing to mooncakes.io
+python tools/registry_consumer.py --version 0.1.2 --readme   # After publishing to mooncakes.io
 ```
 
 ## Documentation & Scope Boundaries

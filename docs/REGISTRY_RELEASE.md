@@ -1,8 +1,36 @@
-# Registry Release & 3-Layer Consumer Verification (`0.1.1` & `0.1.0`)
+# Registry Release & 3-Layer Consumer Verification (`0.1.2`, `0.1.1` & `0.1.0`)
 
-This document tracks the release history and completed 3-layer independent consumer verification for **`dingyu824/moonmsdf`**.
+This document tracks the release history and 3-layer independent consumer verification for **`dingyu824/moonmsdf`**.
 
-## 1. Published Release `0.1.1` (Latest on `mooncakes.io`)
+## 1. Release Candidate `0.1.2` (`moonc v1.0.0-rc3`, 4-Target Debug/Release + Browser Studio)
+
+| Field | Value |
+| --- | --- |
+| Module | `dingyu824/moonmsdf` |
+| Version | `0.1.2` |
+| License | `MIT` |
+| Repository | `https://github.com/dingyu824/MoonMSDF` |
+| Live Browser Studio (GitHub Pages) | `https://dingyu824.github.io/MoonMSDF/` |
+| Mooncakes Page | `https://mooncakes.io/docs/dingyu824/moonmsdf` |
+| Mooncakes / GitHub Owner | `dingyu824` |
+| Runtime Dependencies | `0` (only `moonbitlang/core`) |
+| Toolchain | `moonc v1.0.0-rc3+59b6157b9` / `moon 0.1.20261218` (zero warning suppressions) |
+| Verified Targets | `wasm`, `wasm-gc`, `js`, `native` (debug & release, `--deny-warn`) |
+| Package Hygiene | `.moonignore` excludes `web/`, `scripts/`, `_build/`, `.mooncakes/`, `__pycache__/` |
+
+### Pre-Publish Checklist (`0.1.2`)
+
+- [x] `moon fmt --check`, `moon info` (`.mbti` clean), `38/38` `--deny-warn` unit tests across all 4 targets (`wasm`, `wasm-gc`, `js`, `native`) in both debug and release modes, 5 examples across all 4 targets
+- [x] **Layer 1 (`git archive`)**: `wasm` / `wasm-gc` / `js` / `native` identical (`CONSUMER_OK png=852 iou=1`, [c7_cli_consumers.json](./evidence/c7_cli_consumers.json))
+- [x] **Layer 2 (`moon package` ZIP)**: required files verified (`LICENSE`, `README.md`, `moon.mod`, `THIRD_PARTY.md`), `.moonignore` verified (`web/` & `scripts/` excluded), `wasm` / `wasm-gc` / `js` / `native` identical (`CONSUMER_OK png=852 iou=1`)
+- [ ] **Layer 3 (`mooncakes.io` live registry + `--readme`)**: run after `moon publish` via:
+  ```powershell
+  python tools/registry_consumer.py --version 0.1.2 --expected-sha256 <ZIP_SHA256> --readme
+  ```
+
+---
+
+## 2. Published Release `0.1.1` (Previously Published on `mooncakes.io`)
 
 | Field | Value |
 | --- | --- |
@@ -41,7 +69,7 @@ python tools/registry_consumer.py --version 0.1.1 --expected-sha256 4f967f0bae31
 
 ---
 
-## 2. Published Release `0.1.0` (Initial Stable Baseline)
+## 3. Published Release `0.1.0` (Initial Stable Baseline)
 
 | Field | Value |
 | --- | --- |

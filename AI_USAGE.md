@@ -11,5 +11,5 @@ This repository uses AI coding assistants as engineering productivity tools in a
 ## Human Ownership & Verification Practices
 
 - All algorithmic choices, scope boundaries, and engineering trade-offs are reviewed and verified against mathematical ground truth and independent Python reference checks;
-- Every public API and CLI workflow is validated via deterministic unit tests, independent reference checks (dense geometric sampling, third-party PNG decoding, TrueType contour cross-checking), negative/failure-injection tests, and automated multi-target CI (`native`, `js`, `wasm-gc`);
+- Every public API and CLI workflow is validated via deterministic unit tests, independent reference checks (dense geometric sampling, third-party PNG decoding, TrueType contour cross-checking), negative/failure-injection tests, and automated multi-target CI (`wasm`, `wasm-gc`, `js`, `native` across Ubuntu, macOS, and Windows);
 - Project submission proposals and milestone decisions are authored and owned by the participant (`dingyu824`).
