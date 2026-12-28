@@ -73,3 +73,33 @@ test "multi-block PNG (>65535 raw bytes), PNM encoding, and error boundary guard
   let m2 = @image.FloatBitmap::new(8, 4, 1).unwrap()
   assert_true(@image.evaluate_reconstruction(m1, m2) is Err(InvalidBitmap(_)))
 }
+
+///|
+test "ByteBitmap::blit copies exact region and FloatBitmap::clone isolates mutations" {
+  let dst = @image.ByteBitmap::new(6, 5, 3, fill=b'\x11').unwrap()
+  let src = @image.ByteBitmap::new(2, 2, 3, fill=b'\x22').unwrap()
+  src.set(1, 0, 0, b'\xAA')
+  src.set(1, 0, 1, b'\xBB')
+  src.set(1, 0, 2, b'\xCC')
+  assert_true(dst.blit(src, 2, 1) is Ok(_))
+  // Untouched pixels remain 0x11
+  assert_eq(dst.get(0, 0, 0), b'\x11')
+  assert_eq(dst.get(1, 1, 2), b'\x11')
+  // Blitted pixels match src
+  assert_eq(dst.get(2, 1, 0), b'\x22')
+  assert_eq(dst.get(3, 1, 0), b'\xAA')
+  assert_eq(dst.get(3, 1, 1), b'\xBB')
+  assert_eq(dst.get(3, 1, 2), b'\xCC')
+  assert_eq(dst.get(2, 2, 1), b'\x22')
+  // Negative offset rejected cleanly without mutating dst
+  assert_true(dst.blit(src, -1, 0) is Err(InvalidBitmap(_)))
+  assert_eq(dst.get(0, 0, 0), b'\x11')
+
+  // FloatBitmap::clone independence
+  let orig = @image.FloatBitmap::new(3, 3, 4, fill=0.5).unwrap()
+  let copy = orig.clone()
+  copy.set_rgba(1, 1, 0.1, 0.2, 0.3, 0.4)
+  assert_eq(orig.get(1, 1, 0), 0.5)
+  assert_eq(copy.get(1, 1, 0), 0.1)
+  assert_eq(copy.get(1, 1, 3), 0.4)
+}

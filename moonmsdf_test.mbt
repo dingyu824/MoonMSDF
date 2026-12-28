@@ -52,3 +52,115 @@ test "end-to-end root facade pipeline: svg -> msdf/mtsdf -> png -> accuracy metr
   assert_true(m_msdf.iou > m_sdf.iou)
   assert_true(m_msdf.error_pixels < m_sdf.error_pixels)
 }
+
+///|
+test "root API preserves caller-owned Shape immutability across coloring, generation, and atlas" {
+  let shape = @moonmsdf.shape_from_svg_path(
+    "M50 5 L61 38 L96 38 L68 59 L79 93 L50 72 L21 93 L32 59 L4 38 L39 38 Z",
+    mirror_y=100.0,
+  ).unwrap()
+  let snapshot = @moonmsdf.shape_from_svg_path(
+    "M50 5 L61 38 L96 38 L68 59 L79 93 L50 72 L21 93 L32 59 L4 38 L39 38 Z",
+    mirror_y=100.0,
+  ).unwrap()
+  assert_eq(shape, snapshot)
+
+  let _ = @moonmsdf.color_edges_simple(shape, seed=7UL).unwrap()
+  assert_eq(shape, snapshot)
+  let _ = @moonmsdf.color_edges_ink_trap(shape, seed=7UL).unwrap()
+  assert_eq(shape, snapshot)
+  let _ = @moonmsdf.generate_msdf_auto(shape, 24, 24).unwrap()
+  assert_eq(shape, snapshot)
+  let _ = @moonmsdf.generate_mtsdf_auto(shape, 24, 24).unwrap()
+  assert_eq(shape, snapshot)
+  let _ = @moonmsdf.build_atlas([
+    {
+      id: "star",
+      codepoint: None,
+      shape: Some(shape),
+      advance: 1.0,
+      width: 24,
+      height: 24,
+      glyph_padding_px: 3.0,
+    },
+  ]).unwrap()
+  assert_eq(shape, snapshot)
+}
+
+///|
+test "InkTrap and Simple coloring both yield >0.99 MSDF accuracy on notched sharp geometry" {
+  let notched = @moonmsdf.ShapeBuilder::new()
+    .move_to(0.0, 0.0)
+    .line_to(10.0, 0.0)
+    .line_to(10.0, 9.7)
+    .line_to(9.7, 10.0)
+    .line_to(0.0, 10.0)
+    .close()
+    .build()
+    .unwrap()
+
+  let cfg_simple = @moonmsdf.autoframe_config(
+    notched,
+    32,
+    32,
+    px_range=4.0,
+    coloring=Simple,
+    seed=11UL,
+  ).unwrap()
+  let cfg_ink = @moonmsdf.autoframe_config(
+    notched,
+    32,
+    32,
+    px_range=4.0,
+    coloring=InkTrap,
+    seed=11UL,
+  ).unwrap()
+
+  let f_simple = @moonmsdf.generate_field(notched, Msdf, cfg_simple).unwrap()
+  let f_ink = @moonmsdf.generate_field(notched, Msdf, cfg_ink).unwrap()
+  let m_simple = @moonmsdf.evaluate_field_accuracy(notched, f_simple, 256, 256).unwrap()
+  let m_ink = @moonmsdf.evaluate_field_accuracy(notched, f_ink, 256, 256).unwrap()
+  assert_true(m_simple.iou > 0.99)
+  assert_true(m_ink.iou > 0.99)
+}
+
+///|
+test "root facade enforces typed error contracts on invalid configs, empty shapes, and overflow" {
+  let sq = @moonmsdf.shape_from_svg_path("M0 0 H10 V10 H0 Z").unwrap()
+  assert_true(
+    @moonmsdf.generate_msdf_auto(sq, 32, 32, px_range=0.0)
+    is Err(InvalidConfig(_)),
+  )
+  assert_true(@moonmsdf.generate_msdf_auto(sq, 0, 32) is Err(InvalidBitmap(_)))
+  assert_true(@moonmsdf.shape_from_svg_path("M5 5 L5 5 Z") is Err(EmptyShape))
+  let tiny_limits = @moonmsdf.ResourceLimits::{
+    ..@moonmsdf.ResourceLimits::default(),
+    max_bitmap_pixels: 64,
+  }
+  assert_true(
+    @moonmsdf.generate_msdf_auto(sq, 16, 16, limits=tiny_limits)
+    is Err(BudgetExceeded(_)),
+  )
+  let tiny_atlas = @moonmsdf.AtlasConfig::{
+    ..@moonmsdf.AtlasConfig::default(),
+    max_width: 20,
+    max_height: 20,
+  }
+  assert_true(
+    @moonmsdf.build_atlas(
+      [
+        {
+          id: "a",
+          codepoint: None,
+          shape: Some(sq),
+          advance: 1.0,
+          width: 32,
+          height: 32,
+          glyph_padding_px: 2.0,
+        },
+      ],
+      config=tiny_atlas,
+    )
+    is Err(AtlasOverflow(_)),
+  )
+}

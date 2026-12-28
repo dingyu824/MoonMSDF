@@ -94,3 +94,56 @@ test "cubic root solver covers 3 real roots and 1 real root" {
   assert_eq(r1.length(), 1)
   assert_true((r1[0] - 2.0).abs() < 1.0e-12)
 }
+
+///|
+test "Bounds::distance_sq_to, Projection round-trip, and DistanceRange map" {
+  let b = @geom.Bounds::new(1.0, 2.0, 5.0, 6.0)
+  // Interior & boundary -> 0
+  assert_eq(b.distance_sq_to(@geom.Vec2::new(3.0, 4.0)), 0.0)
+  assert_eq(b.distance_sq_to(@geom.Vec2::new(1.0, 2.0)), 0.0)
+  // Side exterior -> axial distance squared
+  assert_true(
+    (b.distance_sq_to(@geom.Vec2::new(8.0, 4.0)) - 9.0).abs() < 1.0e-12,
+  )
+  // Corner exterior -> dx^2 + dy^2 = 3^2 + 4^2 = 25
+  assert_true(
+    (b.distance_sq_to(@geom.Vec2::new(-2.0, 10.0)) - 25.0).abs() < 1.0e-12,
+  )
+
+  // Projection round-trip
+  let proj = @geom.Projection::autoframe(b, 64, 64, 4.0)
+  let pt = @geom.Vec2::new(2.75, 4.125)
+  let back = proj.unproject(proj.project(pt))
+  assert_true(back.distance_to(pt) < 1.0e-12)
+
+  // DistanceRange exact mapping
+  let dr = @geom.DistanceRange::from_px_range(4.0, proj.scale)
+  assert_true((dr.map(0.0) - 0.5).abs() < 1.0e-12)
+  assert_true((dr.map(dr.upper) - 1.0).abs() < 1.0e-12)
+  assert_true(dr.map(dr.lower).abs() < 1.0e-12)
+}
+
+///|
+test "Bounds::distance_sq_to is a strict lower bound for linear, quadratic, and cubic curves" {
+  let q0 = @geom.Vec2::new(0.0, 0.0)
+  let q1 = @geom.Vec2::new(5.0, 10.0)
+  let q2 = @geom.Vec2::new(10.0, 0.0)
+  let qb = @geom.Bounds::new(0.0, 0.0, 10.0, 10.0)
+  let c0 = @geom.Vec2::new(0.0, 0.0)
+  let c1 = @geom.Vec2::new(2.0, 12.0)
+  let c2 = @geom.Vec2::new(8.0, -4.0)
+  let c3 = @geom.Vec2::new(10.0, 2.0)
+  let cb = @geom.Bounds::new(0.0, -4.0, 10.0, 12.0)
+
+  for iy = 0; iy < 5; iy = iy + 1 {
+    let y = -6.0 + iy.to_double() * 5.0
+    for ix = 0; ix < 5; ix = ix + 1 {
+      let x = -4.0 + ix.to_double() * 4.5
+      let p = @geom.Vec2::new(x, y)
+      let dq = @geom.quadratic_signed_distance(q0, q1, q2, p).signed.distance
+      assert_true(qb.distance_sq_to(p) <= dq * dq + 1.0e-12)
+      let dc = @geom.cubic_signed_distance(c0, c1, c2, c3, p).signed.distance
+      assert_true(cb.distance_sq_to(p) <= dc * dc + 1.0e-12)
+    }
+  }
+}

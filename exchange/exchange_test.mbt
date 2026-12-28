@@ -56,3 +56,93 @@ test "exchange runs single, compare, and atlas JSON jobs and rejects malformed i
   assert_true(unknown.contains("\"ok\":false"))
   assert_true(unknown.contains("INVALID_CONFIG"))
 }
+
+///|
+test "exchange streaming pngHex emits exact PNG magic/IEND framing for single and atlas" {
+  let single_req =
+    #|{"task":"single","svg_path":"M0 0 H10 V10 H0 Z","mode":"mtsdf","width":16,"height":16,"padding_px":2,"include_png_hex":true}
+  let single_out = @exchange.run_job_json(single_req)
+  let single_json = try @json.parse(single_out[:]) catch {
+    _ => abort("invalid single json")
+  } noraise {
+    j => j
+  }
+  match single_json {
+    Object(m) =>
+      match m.get("pngHex") {
+        Some(String(hex)) => {
+          assert_eq(hex.length() & 1, 0)
+          assert_true(hex.has_prefix("89504e470d0a1a0a"))
+          assert_true(hex.has_suffix("49454e44ae426082"))
+        }
+        _ => abort("missing pngHex")
+      }
+    _ => abort("expected object")
+  }
+
+  let atlas_req =
+    #|{"task":"atlas","mode":"msdf","max_width":64,"max_height":64,"include_png_hex":true,"items":[{"id":"sq","svg_path":"M0 0 H10 V10 H0 Z","width":12,"height":12}]}
+  let atlas_out = @exchange.run_job_json(atlas_req)
+  let atlas_json = try @json.parse(atlas_out[:]) catch {
+    _ => abort("invalid atlas json")
+  } noraise {
+    j => j
+  }
+  match atlas_json {
+    Object(m) =>
+      match m.get("pngHex") {
+        Some(String(hex)) => {
+          assert_eq(hex.length() & 1, 0)
+          assert_true(hex.has_prefix("89504e470d0a1a0a"))
+          assert_true(hex.has_suffix("49454e44ae426082"))
+        }
+        _ => abort("missing atlas pngHex")
+      }
+    _ => abort("expected atlas object")
+  }
+}
+
+///|
+test "exchange validates hex decoding, budget limits, nesting depth, and config fields" {
+  // Odd-length hex and non-hex characters
+  let odd = @exchange.run_job_json(
+    "{\"task\":\"inspect_ttf\",\"ttf_hex\":\"abc\",\"codepoints\":[65]}",
+  )
+  assert_true(odd.contains("INVALID_CONFIG"))
+  let bad_hex = @exchange.run_job_json(
+    "{\"task\":\"inspect_ttf\",\"ttf_hex\":\"00zz\",\"codepoints\":[65]}",
+  )
+  assert_true(bad_hex.contains("INVALID_CONFIG"))
+
+  // Custom max_input_bytes budget check
+  let tiny_limits = @shape.ResourceLimits::{
+    ..@shape.ResourceLimits::default(),
+    max_input_bytes: 32,
+  }
+  let over = @exchange.run_job_json(
+    "{\"task\":\"single\",\"svg_path\":\"M0 0 H10 V10 H0 Z\",\"width\":16,\"height\":16}",
+    limits=tiny_limits,
+  )
+  assert_true(over.contains("BUDGET_EXCEEDED"))
+
+  // Deep nesting > 64 rejected prior to JSON parse
+  let sb = StringBuilder()
+  for _i = 0; _i < 70; _i = _i + 1 {
+    sb.write_char('[')
+  }
+  for _i = 0; _i < 70; _i = _i + 1 {
+    sb.write_char(']')
+  }
+  let deep = @exchange.run_job_json(sb.to_string())
+  assert_true(deep.contains("BUDGET_EXCEEDED"))
+
+  // Unknown enum options and out-of-range upscale
+  let bad_mode = @exchange.run_job_json(
+    "{\"task\":\"single\",\"svg_path\":\"M0 0 H10 V10 H0 Z\",\"mode\":\"bogus\"}",
+  )
+  assert_true(bad_mode.contains("INVALID_CONFIG"))
+  let bad_up = @exchange.run_job_json(
+    "{\"task\":\"compare\",\"svg_path\":\"M0 0 H10 V10 H0 Z\",\"upscale\":64}",
+  )
+  assert_true(bad_up.contains("INVALID_CONFIG"))
+}
