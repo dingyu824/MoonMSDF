@@ -176,7 +176,7 @@ def main() -> int:
     parser.add_argument("--module", default="dingyu824/moonmsdf", help="Module name (default: dingyu824/moonmsdf)")
     parser.add_argument("--version", default=read_default_version(), help="Published version (default: from moon.mod)")
     parser.add_argument("--expected-sha256", default="", help="Optional expected SHA-256 of published package")
-    parser.add_argument("--targets", default="js,wasm-gc,native", help="Comma-separated targets to check & run")
+    parser.add_argument("--targets", default="wasm,wasm-gc,js,native", help="Comma-separated targets to check & run")
     parser.add_argument(
         "--readme",
         action="store_true",

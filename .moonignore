@@ -1,0 +1,11 @@
+.DS_Store
+_build/
+target/
+.mooncakes/
+.moonagent/
+__pycache__/
+*.pyc
+
+# Exclude GitHub Pages Browser Studio bundle & web build helper from mooncakes.io package
+web/
+scripts/

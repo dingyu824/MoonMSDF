@@ -177,16 +177,19 @@ def parse_demo_output(text: str) -> dict:
 
 
 def main() -> int:
-    print("[1/5] Checking format, .mbti interfaces, and tests across js, wasm-gc, native...")
+    print("[1/5] Checking format, .mbti interfaces, and tests across wasm, wasm-gc, js, native...")
     run_cmd(["moon", "fmt", "--check"])
-    run_cmd(["moon", "test", "--target", "js", "--deny-warn"])
+    run_cmd(["moon", "test", "--target", "wasm", "--deny-warn"])
     run_cmd(["moon", "test", "--target", "wasm-gc", "--deny-warn"])
+    run_cmd(["moon", "test", "--target", "js", "--deny-warn"])
     run_native("moon test --target native --deny-warn")
 
-    print("[2/5] Running demo across all 3 targets and verifying byte-for-byte parity...")
+    print("[2/5] Running demo across all 4 targets and verifying byte-for-byte parity...")
+    out_wasm_lin = run_cmd(["moon", "run", "cmd/main", "--target", "wasm"]).strip()
     out_js = run_cmd(["moon", "run", "cmd/main", "--target", "js"]).strip()
     out_wasm = run_cmd(["moon", "run", "cmd/main", "--target", "wasm-gc"]).strip()
     out_native = run_native("moon run cmd/main --target native").strip()
+    assert out_js == out_wasm_lin, "JS and wasm demo outputs differ!"
     assert out_js == out_wasm, "JS and wasm-gc demo outputs differ!"
     assert out_js == out_native, "JS and native demo outputs differ!"
     parsed = parse_demo_output(out_js)
@@ -248,7 +251,7 @@ def main() -> int:
     evidence = {
         "milestone": "M1",
         "cross_target_exact_parity": True,
-        "targets_verified": ["js", "wasm-gc", "native"],
+        "targets_verified": ["wasm", "wasm-gc", "js", "native"],
         "metrics_32x32_to_256x256": parsed["metrics"],
         "png_verification": {
             "msdf_16x16_rgb_sha256": hashlib.sha256(msdf_png).hexdigest(),

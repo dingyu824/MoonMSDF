@@ -97,7 +97,7 @@ def export_git_archive(dst: Path, tmp_root: Path) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Compile and run all ```moonbit blocks in README.md")
     parser.add_argument("--readme", default=str(REPO_ROOT / "README.md"), help="Path to README.md")
-    parser.add_argument("--target", default="js", choices=["js", "wasm-gc", "native"], help="MoonBit target")
+    parser.add_argument("--target", default="js", choices=["wasm", "wasm-gc", "js", "native"], help="MoonBit target")
     parser.add_argument(
         "--source",
         default="copy",

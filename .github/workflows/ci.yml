@@ -6,55 +6,58 @@ on:
   pull_request:
     branches: [main]
 
-env:
-  MOONBIT_INSTALL_VERSION: "0.10.14+7d59c7ec9"
-
 jobs:
-  linux:
-    name: Linux (${{ matrix.target }})
-    runs-on: ubuntu-latest
+  check:
+    name: ${{ matrix.os }} (4 targets debug + release)
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        target: [native, js, wasm-gc]
+        os: [ubuntu-latest, macos-latest, windows-latest]
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
-        if: matrix.target == 'js'
         with:
-          node-version: "20"
+          node-version: "22"
 
-      - name: Install pinned MoonBit toolchain
-        run: |
-          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash -s -- "$MOONBIT_INSTALL_VERSION"
-          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+      - name: Setup MSVC (Windows)
+        if: matrix.os == 'windows-latest'
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Install MoonBit toolchain (>= 1.0.0-rc3)
+        uses: moonbit-community/setup-moonbit@04293a8a813bfd4b6c2fce22701b52ae1050d100
 
       - name: Check toolchain version
         run: moon version --all
 
-      - name: Format check
-        run: moon fmt --check
-
-      - name: Interface consistency check
+      - name: Format & interface consistency check
+        if: matrix.os == 'ubuntu-latest'
         run: |
+          moon fmt --check
           moon info
           git diff --exit-code -- '*.mbti'
 
-      - name: Check, build, and test (${{ matrix.target }})
-        run: |
-          moon check --target ${{ matrix.target }} --deny-warn
-          moon build --target ${{ matrix.target }} --deny-warn
-          moon test --target ${{ matrix.target }} --deny-warn
+      - name: Check all 4 targets (--deny-warn)
+        run: moon check --target all --deny-warn
 
-      - name: Run all 5 examples (${{ matrix.target }})
+      - name: Test all 4 targets (debug, --deny-warn)
+        run: moon test --target all --deny-warn
+
+      - name: Test all 4 targets (release, --deny-warn)
+        run: moon test --target all --release --deny-warn
+
+      - name: Run all 5 examples across all 4 targets (Ubuntu)
+        if: matrix.os == 'ubuntu-latest'
         run: |
-          for ex in 01_primitives 02_svg_icon 03_ttf_glyph 04_atlas_pack 05_sdf_vs_msdf; do
-            moon run "examples/$ex" --target ${{ matrix.target }}
+          for target in wasm wasm-gc js native; do
+            for ex in 01_primitives 02_svg_icon 03_ttf_glyph 04_atlas_pack 05_sdf_vs_msdf; do
+              moon run "examples/$ex" --target "$target"
+            done
           done
 
-      - name: JS release CLI, package & README replay check
-        if: matrix.target == 'js'
+      - name: JS release CLI, README archive replay & moon package
+        if: matrix.os == 'ubuntu-latest'
         run: |
           moon build --target js --release --deny-warn
           node tools/moonmsdf_cli.mjs compare --svg testdata/svg/star.svg --size 32 --upscale 8
@@ -62,43 +65,8 @@ jobs:
           python3 tools/readme_check.py --target js --source archive
           moon package
 
-  windows-native:
-    name: Windows (native + js CLI)
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-
-      - name: Setup MSVC
-        uses: ilammy/msvc-dev-cmd@v1
-
-      - name: Install pinned MoonBit toolchain
-        shell: pwsh
-        run: |
-          irm https://cli.moonbitlang.com/install/powershell.ps1 | iex
-          echo "$env:USERPROFILE\.moon\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-
-      - name: Check toolchain version
-        shell: pwsh
-        run: moon version --all
-
-      - name: Check, build, and test (native)
-        shell: pwsh
-        run: |
-          moon check --target native --deny-warn
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          moon build --target native --deny-warn
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          moon test --target native --deny-warn
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Run CLI smoke check (js)
-        shell: pwsh
+      - name: JS release CLI smoke check (Windows / macOS)
+        if: matrix.os != 'ubuntu-latest'
         run: |
           moon build --target js --release --deny-warn
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node tools/moonmsdf_cli.mjs compare --ttf testdata/fonts/dejavu_sans_subset.ttf --char "A" --size 32 --upscale 8
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

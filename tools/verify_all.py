@@ -375,12 +375,11 @@ def verify_png_bytes(raw: bytes, expected_mode: str, expected_size: tuple[int, i
 
 
 def stage1_toolchain_and_examples() -> None:
-    print("[Stage 1/7] Format, tests (js/wasm-gc/native), JS release build, and 5 examples...")
+    print("[Stage 1/7] Format, tests (wasm/wasm-gc/js/native debug+release), JS release build, and 5 examples...")
     run_cmd(["moon", "fmt", "--check"])
     run_cmd(["moon", "build", "--target", "js", "--release", "--deny-warn"])
-    run_cmd(["moon", "test", "--target", "js", "--deny-warn"])
-    run_cmd(["moon", "test", "--target", "wasm-gc", "--deny-warn"])
-    run_native("moon test --target native --deny-warn")
+    run_native("moon test --target all --deny-warn")
+    run_native("moon test --target all --release --deny-warn")
     for ex in ["01_primitives", "02_svg_icon", "03_ttf_glyph", "04_atlas_pack", "05_sdf_vs_msdf"]:
         run_cmd(["moon", "run", f"examples/{ex}", "--target", "js"])
 
@@ -787,7 +786,7 @@ def stage4_c3_c4_probe() -> tuple[dict, dict]:
         run_cmd(["moon", "work", "init", "moonmsdf_pkg", "probe_app"], cwd=root)
 
         parsed_by_target = {}
-        for target in ("js", "wasm-gc", "native"):
+        for target in ("wasm", "wasm-gc", "js", "native"):
             if target == "native":
                 run_native("moon check --target native --deny-warn", cwd=app)
                 out = run_native("moon run . --target native", cwd=app).stdout
@@ -796,16 +795,22 @@ def stage4_c3_c4_probe() -> tuple[dict, dict]:
                 out = run_cmd(["moon", "run", ".", "--target", target], cwd=app).stdout
             parsed_by_target[target] = parse_probe_output(out)
 
+    wasm_lin = parsed_by_target["wasm"]
     js = parsed_by_target["js"]
     wasm = parsed_by_target["wasm-gc"]
     nat = parsed_by_target["native"]
 
-    # Cross-target exact distance parity (< 1e-12)
+    # Cross-target exact distance parity (< 1e-12) across all 4 targets
     max_cross_float_diff = 0.0
     assert len(js["dists"]) == 121
-    for a, b, c in zip(js["dists"], wasm["dists"], nat["dists"]):
+    for a, b, c, d in zip(js["dists"], wasm["dists"], nat["dists"], wasm_lin["dists"]):
         for idx in (2, 3, 4):
-            max_cross_float_diff = max(max_cross_float_diff, abs(a[idx] - b[idx]), abs(a[idx] - c[idx]))
+            max_cross_float_diff = max(
+                max_cross_float_diff,
+                abs(a[idx] - b[idx]),
+                abs(a[idx] - c[idx]),
+                abs(a[idx] - d[idx]),
+            )
     assert max_cross_float_diff < 1e-12, f"Cross-target float diff too high: {max_cross_float_diff}"
 
     # Independent Python golden-section Bezier distance verification
@@ -819,10 +824,10 @@ def stage4_c3_c4_probe() -> tuple[dict, dict]:
     assert max_lin_err < 1e-9, f"Linear dist error {max_lin_err}"
     assert max_quad_err < 1e-9, f"Quadratic dist error {max_quad_err}"
     assert max_cub_err < 1e-6, f"Cubic dist error {max_cub_err}"
-    assert js["pseudo_ok"] and wasm["pseudo_ok"] and nat["pseudo_ok"]
+    assert js["pseudo_ok"] and wasm["pseudo_ok"] and nat["pseudo_ok"] and wasm_lin["pseudo_ok"]
 
-    # Coloring invariants & 3-target exact determinism
-    assert js["colors"] == wasm["colors"] == nat["colors"], "Coloring differs across targets!"
+    # Coloring invariants & 4-target exact determinism
+    assert js["colors"] == wasm["colors"] == nat["colors"] == wasm_lin["colors"], "Coloring differs across targets!"
     for label, contours in js["colors"].items():
         for edges in contours:
             assert all(bits != 0 for bits in edges), f"Black edge in {label}: {edges}"
@@ -863,7 +868,7 @@ def stage4_c3_c4_probe() -> tuple[dict, dict]:
     write_json(EVIDENCE_DIR / "c3_distance_coloring.json", c3_evidence)
 
     # C4 assertions
-    assert js["pngs"] == wasm["pngs"] == nat["pngs"], "4-mode PNG outputs differ across targets!"
+    assert js["pngs"] == wasm["pngs"] == nat["pngs"] == wasm_lin["pngs"], "4-mode PNG outputs differ across targets!"
     assert js["fillrule"]["nz_center"] > 0.5 and js["fillrule"]["eo_center"] < 0.5, js["fillrule"]
     assert js["overlap_med"] > 0.7, js["overlap_med"]
     assert js["spike"]["fp_before"] > 0 and js["spike"]["fp_after"] == 0, js["spike"]
@@ -895,7 +900,7 @@ def stage4_c3_c4_probe() -> tuple[dict, dict]:
         }
 
     c4_evidence = {
-        "targetsVerified": ["js", "wasm-gc", "native"],
+        "targetsVerified": ["wasm", "wasm-gc", "js", "native"],
         "fourModePngExactParity": True,
         "fourModeStar16x16PngSha256": js["pngs"],
         "fillRuleConcentricSquares": {
@@ -1202,7 +1207,7 @@ fn main {
         )
         run_cmd(["moon", "work", "init", "moonmsdf_pkg", "consumer_app"], cwd=root)
         outputs = {}
-        for target in ["js", "wasm-gc"]:
+        for target in ["wasm", "wasm-gc", "js"]:
             run_cmd(["moon", "check", "--target", target, "--deny-warn"], cwd=app)
             proc = run_cmd(["moon", "run", ".", "--target", target], cwd=app)
             assert "CONSUMER_OK" in proc.stdout
@@ -1210,8 +1215,8 @@ fn main {
         proc_nat = run_native("moon run . --target native", cwd=app)
         assert "CONSUMER_OK" in proc_nat.stdout
         outputs["native"] = proc_nat.stdout.strip()
-        assert outputs["js"] == outputs["wasm-gc"] == outputs["native"]
-        return {"label": label, "targets": ["js", "wasm-gc", "native"], "output": outputs["js"]}
+        assert outputs["wasm"] == outputs["js"] == outputs["wasm-gc"] == outputs["native"]
+        return {"label": label, "targets": ["wasm", "wasm-gc", "js", "native"], "output": outputs["js"]}
 
 
 def stage7_cli_edge_cases_and_consumers() -> dict:
