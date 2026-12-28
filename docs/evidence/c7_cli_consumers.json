@@ -1,5 +1,5 @@
 {
-  "moduleVersion": "0.1.0",
+  "moduleVersion": "0.1.1",
   "cliUnicodeAndSpacePathPassed": true,
   "cliOverwriteProtectionPassed": true,
   "jsonNestingDepthLimitPassed": true,
@@ -13,9 +13,9 @@
     ],
     "output": "CONSUMER_OK png=852 iou=1"
   },
-  "moonPackageZipName": "dingyu824-moonmsdf-0.1.0.zip",
-  "moonPackageZipBytes": 173118,
-  "moonPackageZipSha256": "9dfbdf55d565453038e7c8961e016b452533f4b5b1c65ba6f113b48c54d9f9ed",
+  "moonPackageZipName": "dingyu824-moonmsdf-0.1.1.zip",
+  "moonPackageZipBytes": 433826,
+  "moonPackageZipSha256": "750e4cc752fd19bad713f2b43e0b9b6f064f52fa81da2cd2dd99fad78225ce4c",
   "moonPackageConsumer": {
     "label": "moon_package",
     "targets": [

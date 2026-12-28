@@ -4,6 +4,22 @@ All notable changes to `dingyu824/moonmsdf` will be documented in this file.
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-28
+
+Polish, memory/serialization optimization, full public API documentation, visual showcase, and live registry README replay release.
+
+### Performance
+- Streamed `pngHex` directly into pre-sized `StringBuilder` via a 256-entry `hex_byte_table` and removed `s.to_array()` copies in `hex_to_bytes` and `run_job_json` nesting-depth scanning (`exchange/job.mbt`, commit `258ba75`).
+- Verified 100% SHA-256 output parity across 10/10 workloads vs. `v0.1.0` (`75a2121`, clean working tree, [docs/evidence/perf_comparison_v011.json](./docs/evidence/perf_comparison_v011.json)):
+  - `atlas_101_64_mtsdf`: **`1240.932 → 741.387 ms`** (**`1.674×`**, `-40.26%`), peak RSS **`631.492 → 365.930 MiB`** (**`-265.562 MiB`**);
+  - `atlas_101_32_mtsdf`: **`239.799 → 206.242 ms`** (**`1.163×`**, `-13.99%`), peak RSS **`226.684 → 176.672 MiB`** (**`-50.012 MiB`**); end-to-end CLI wall time **`344.381 → 302.869 ms`** (`1.137×`).
+
+### Added
+- **100% Public API Documentation Coverage**: Added concise `///` doc comments to all 80 previously undocumented public functions across `geom`, `shape`, `ttf`, `field`, `image`, and `atlas` (`561ee5e`) for complete `mooncakes.io` API documentation.
+- **Expanded Contract & Boundary Tests (30 → 38 tests across `js`/`wasm-gc`/`native`)**: Added unit tests for `Bounds::distance_sq_to` strict lower-bound invariants, `Projection` round-trip, `ByteBitmap::blit` / `FloatBitmap::clone` isolation, caller-owned `Shape` immutability snapshots, `InkTrap` vs `Simple` end-to-end accuracy, streaming `pngHex` PNG framing, and `exchange` validation error codes (`26b0b46`).
+- **Visual Showcase & Shader Guide**: Added reproducible `tools/render_showcase.py`, authentic MSDF vs. SDF comparison (`docs/assets/msdf_vs_sdf_showcase.png`), 101-glyph RGBA MTSDF atlas preview (`docs/assets/dejavu_101_mtsdf_atlas.png`), CI/Mooncakes badges, and copy-pasteable WGSL/GLSL `median(r, g, b)` shader snippets in `README.md`.
+- **Registry README Replay**: Added `--readme` flag to `tools/registry_consumer.py` to replay `README.md` MoonBit code blocks directly against the live `mooncakes.io` package across `js`, `wasm-gc`, and `native`.
+
 ## [0.1.0] - 2026-12-15
 
 First stable release of `dingyu824/moonmsdf` — zero third-party runtime dependencies, verified across `native`, `js`, and `wasm-gc` with pinned toolchain `moonc v0.10.14+7d59c7ec9` / `moon 0.1.20260920`.
