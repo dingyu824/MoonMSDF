@@ -1,9 +1,10 @@
 ///|
 /// Distance query result for a single curve segment, including parameter `t` in [0, 1].
+#derive(Eq, Debug)
 pub(all) struct CurveDistanceResult {
   signed : SignedDistance
   param : Double
-} derive(Eq, Debug)
+}
 
 ///|
 /// Evaluates a linear segment at t in [0, 1].

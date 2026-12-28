@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "dingyu824/moonmsdf"
 
 import {
@@ -12,11 +12,11 @@ import {
 }
 
 // Values
-pub fn autoframe_config(@shape.Shape, Int, Int, px_range? : Double, padding_px? : Double, fill_rule? : @shape.FillRule, overlap_support? : Bool, coloring? : @field.ColoringStrategy, seed? : UInt64, error_correction? : @field.ErrorCorrectionConfig, limits? : @shape.ResourceLimits) -> Result[@field.GeneratorConfig, @shape.MsdfError]
+pub fn autoframe_config(@shape.Shape, Int32, Int32, px_range? : Double, padding_px? : Double, fill_rule? : @shape.FillRule, overlap_support? : Bool, coloring? : @field.ColoringStrategy, seed? : UInt64, error_correction? : @field.ErrorCorrectionConfig, limits? : @shape.ResourceLimits) -> Result[@field.GeneratorConfig, @shape.MsdfError]
 
 pub fn build_atlas(Array[@atlas.AtlasItem], config? : @atlas.AtlasConfig, font_metrics? : @ttf.FontMetrics?) -> Result[@atlas.AtlasResult, @shape.MsdfError]
 
-pub fn build_ttf_atlas(@ttf.TtfFont, Array[Int], glyph_size? : Int, glyph_padding_px? : Double, config? : @atlas.AtlasConfig) -> Result[@atlas.AtlasResult, @shape.MsdfError]
+pub fn build_ttf_atlas(@ttf.TtfFont, Array[Int32], glyph_size? : Int32, glyph_padding_px? : Double, config? : @atlas.AtlasConfig) -> Result[@atlas.AtlasResult, @shape.MsdfError]
 
 pub fn color_edges_ink_trap(@shape.Shape, angle_threshold? : Double, seed? : UInt64) -> Result[@shape.Shape, @shape.MsdfError]
 
@@ -24,15 +24,15 @@ pub fn color_edges_simple(@shape.Shape, angle_threshold? : Double, seed? : UInt6
 
 pub fn encode_field_png(@image.FloatBitmap, limits? : @shape.ResourceLimits) -> Result[Array[Byte], @shape.MsdfError]
 
-pub fn evaluate_field_accuracy(@shape.Shape, @field.GeneratedField, Int, Int, fill_rule? : @shape.FillRule, limits? : @shape.ResourceLimits) -> Result[@image.ReconstructionMetrics, @shape.MsdfError]
+pub fn evaluate_field_accuracy(@shape.Shape, @field.GeneratedField, Int32, Int32, fill_rule? : @shape.FillRule, limits? : @shape.ResourceLimits) -> Result[@image.ReconstructionMetrics, @shape.MsdfError]
 
 pub fn generate_field(@shape.Shape, @field.FieldMode, @field.GeneratorConfig) -> Result[@field.GeneratedField, @shape.MsdfError]
 
-pub fn generate_msdf_auto(@shape.Shape, Int, Int, px_range? : Double, padding_px? : Double, seed? : UInt64, limits? : @shape.ResourceLimits) -> Result[@field.GeneratedField, @shape.MsdfError]
+pub fn generate_msdf_auto(@shape.Shape, Int32, Int32, px_range? : Double, padding_px? : Double, seed? : UInt64, limits? : @shape.ResourceLimits) -> Result[@field.GeneratedField, @shape.MsdfError]
 
-pub fn generate_mtsdf_auto(@shape.Shape, Int, Int, px_range? : Double, padding_px? : Double, seed? : UInt64, limits? : @shape.ResourceLimits) -> Result[@field.GeneratedField, @shape.MsdfError]
+pub fn generate_mtsdf_auto(@shape.Shape, Int32, Int32, px_range? : Double, padding_px? : Double, seed? : UInt64, limits? : @shape.ResourceLimits) -> Result[@field.GeneratedField, @shape.MsdfError]
 
-pub fn reconstruct_field(@field.GeneratedField, Int, Int, limits? : @shape.ResourceLimits) -> Result[@image.FloatBitmap, @shape.MsdfError]
+pub fn reconstruct_field(@field.GeneratedField, Int32, Int32, limits? : @shape.ResourceLimits) -> Result[@image.FloatBitmap, @shape.MsdfError]
 
 pub fn run_job_json(String, limits? : @shape.ResourceLimits) -> String
 

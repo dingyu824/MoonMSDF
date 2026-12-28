@@ -118,7 +118,7 @@ test "atlas packer returns AtlasOverflow when canvas budget is insufficient" {
 }
 
 ///|
-fn is_pow2(n : Int) -> Bool {
+fn is_pow2(n : Int32) -> Bool {
   n > 0 && (n & (n - 1)) == 0
 }
 

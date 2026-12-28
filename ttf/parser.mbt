@@ -1,62 +1,66 @@
 ///|
 /// Table slice inside an SFNT font binary.
 priv struct TableRecord {
-  offset : Int
-  length : Int
+  offset : Int32
+  length : Int32
 }
 
 ///|
 /// Parsed global font-level vertical and scale metrics.
+#derive(Eq, Debug)
 pub(all) struct FontMetrics {
-  units_per_em : Int
-  num_glyphs : Int
-  ascent : Int
-  descent : Int
-  line_gap : Int
-  x_min : Int
-  y_min : Int
-  x_max : Int
-  y_max : Int
-} derive(Eq, Debug)
+  units_per_em : Int32
+  num_glyphs : Int32
+  ascent : Int32
+  descent : Int32
+  line_gap : Int32
+  x_min : Int32
+  y_min : Int32
+  x_max : Int32
+  y_max : Int32
+}
 
 ///|
 /// Horizontal metrics for a single glyph in font units.
+#derive(Eq, Debug)
 pub(all) struct GlyphMetrics {
-  glyph_id : Int
-  advance_width : Int
-  left_side_bearing : Int
-  units_per_em : Int
-} derive(Eq, Debug)
+  glyph_id : Int32
+  advance_width : Int32
+  left_side_bearing : Int32
+  units_per_em : Int32
+}
 
 ///|
 /// Decoded raw TrueType point (in font units, Y-up) prior to Bézier expansion.
+#derive(Eq, Debug)
 pub(all) struct RawGlyphPoint {
   x : Double
   y : Double
   on_curve : Bool
-} derive(Eq, Debug)
+}
 
 ///|
 /// Complete extracted glyph outline + metrics (supports empty whitespace glyphs).
+#derive(Eq, Debug)
 pub(all) struct ExtractedGlyph {
   metrics : GlyphMetrics
   shape : @shape.Shape?
-  contour_count : Int
+  contour_count : Int32
   raw_contours : Array[Array[RawGlyphPoint]]
-} derive(Eq, Debug)
+}
 
 ///|
 /// Read-only TrueType (`.ttf` `glyf` outline) font handle.
-pub struct TtfFont {
-  priv data : Array[Byte]
-  priv metrics : FontMetrics
-  priv index_to_loc_format : Int
-  priv num_h_metrics : Int
-  priv loca : TableRecord
-  priv glyf : TableRecord
-  priv hmtx : TableRecord
-  priv cmap : TableRecord
-  priv limits : @shape.ResourceLimits
+struct TtfFont {
+  data : Array[Byte]
+  metrics : FontMetrics
+  index_to_loc_format : Int32
+  num_h_metrics : Int32
+  loca : TableRecord
+  glyf : TableRecord
+  hmtx : TableRecord
+  cmap : TableRecord
+  limits : @shape.ResourceLimits
 }
 
 ///|
@@ -65,7 +69,7 @@ pub struct TtfFont {
 /// Explicitly rejects CFF/OTF (`OTTO`), WOFF/WOFF2, and TTC containers.
 pub fn TtfFont::from_bytes(
   data : Array[Byte],
-  limits? : @shape.ResourceLimits = @shape.ResourceLimits::default(),
+  limits~ : @shape.ResourceLimits = @shape.ResourceLimits::default(),
 ) -> Result[TtfFont, @shape.MsdfError] {
   match limits.validate() {
     Err(e) => return Err(e)
@@ -317,7 +321,7 @@ pub fn TtfFont::font_metrics(self : TtfFont) -> FontMetrics {
 /// Returns horizontal metrics (`advance_width`, `left_side_bearing`) for `glyph_id`.
 pub fn TtfFont::glyph_metrics(
   self : TtfFont,
-  glyph_id : Int,
+  glyph_id : Int32,
 ) -> Result[GlyphMetrics, @shape.MsdfError] {
   if glyph_id < 0 || glyph_id >= self.metrics.num_glyphs {
     return Err(GlyphNotFound(glyph_id))
@@ -364,9 +368,9 @@ pub fn TtfFont::glyph_metrics(
 ///|
 fn cmap_lookup_format4(
   r : BinReader,
-  sub_off : Int,
-  codepoint : Int,
-) -> Result[Int?, @shape.MsdfError] {
+  sub_off : Int32,
+  codepoint : Int32,
+) -> Result[Int32?, @shape.MsdfError] {
   if codepoint < 0 || codepoint > 0xFFFF {
     return Ok(None)
   }
@@ -426,9 +430,9 @@ fn cmap_lookup_format4(
 ///|
 fn cmap_lookup_format12(
   r : BinReader,
-  sub_off : Int,
-  codepoint : Int,
-) -> Result[Int?, @shape.MsdfError] {
+  sub_off : Int32,
+  codepoint : Int32,
+) -> Result[Int32?, @shape.MsdfError] {
   if codepoint < 0 {
     return Ok(None)
   }
@@ -471,8 +475,8 @@ fn cmap_lookup_format12(
 /// (preferring Format 12 full Unicode, then Format 4 BMP).
 pub fn TtfFont::lookup_glyph_id(
   self : TtfFont,
-  codepoint : Int,
-) -> Result[Int?, @shape.MsdfError] {
+  codepoint : Int32,
+) -> Result[Int32?, @shape.MsdfError] {
   let r = BinReader::new(self.data)
   if self.cmap.length < 4 {
     return Err(InvalidTtf("'cmap' table truncated"))
@@ -481,9 +485,9 @@ pub fn TtfFont::lookup_glyph_id(
     Err(e) => return Err(e)
     Ok(v) => v
   }
-  let mut best_f12 : Int? = None
-  let mut best_f4 : Int? = None
-  let mut best_f0 : Int? = None
+  let mut best_f12 : Int32? = None
+  let mut best_f4 : Int32? = None
+  let mut best_f0 : Int32? = None
 
   for i = 0; i < num_sub; i = i + 1 {
     let rec_off = self.cmap.offset + 4 + i * 8
@@ -550,8 +554,8 @@ pub fn TtfFont::lookup_glyph_id(
 ///|
 fn TtfFont::glyf_slice(
   self : TtfFont,
-  glyph_id : Int,
-) -> Result[(Int, Int), @shape.MsdfError] {
+  glyph_id : Int32,
+) -> Result[(Int32, Int32), @shape.MsdfError] {
   let r = BinReader::new(self.data)
   let (s_off, e_off) = if self.index_to_loc_format == 0 {
     let a = match r.u16(self.loca.offset + glyph_id * 2) {
@@ -587,8 +591,8 @@ fn TtfFont::glyf_slice(
 ///|
 fn TtfFont::decode_raw_contours(
   self : TtfFont,
-  glyph_id : Int,
-  depth : Int,
+  glyph_id : Int32,
+  depth : Int32,
 ) -> Result[Array[Array[RawGlyphPoint]], @shape.MsdfError] {
   if depth > self.limits.max_composite_depth {
     return Err(CompositeDepthExceeded(depth))
@@ -622,7 +626,7 @@ fn TtfFont::decode_raw_contours(
       return Err(BudgetExceeded("glyph contour count exceeds max_contours"))
     }
     let mut cursor = g_off + 10
-    let end_pts : Array[Int] = Array(capacity=num_contours)
+    let end_pts : Array[Int32] = Array(capacity=num_contours)
     let mut prev_end = -1
     for _c = 0; _c < num_contours; _c = _c + 1 {
       let ep = match r.u16(cursor) {
@@ -650,7 +654,7 @@ fn TtfFont::decode_raw_contours(
     }
 
     // Read point flags with repeat expansion
-    let flags : Array[Int] = Array(capacity=num_pts)
+    let flags : Array[Int32] = Array(capacity=num_pts)
     while flags.length() < num_pts {
       let fl = match r.u8(cursor) {
         Err(e) => return Err(e)
@@ -1024,9 +1028,9 @@ fn raw_contour_to_edges(
 /// - `orient`: when true (default), orients contours to MoonMSDF CCW-outer / CW-hole convention.
 pub fn TtfFont::load_glyph_by_id(
   self : TtfFont,
-  glyph_id : Int,
-  normalize_em? : Bool = true,
-  orient? : Bool = true,
+  glyph_id : Int32,
+  normalize_em~ : Bool = true,
+  orient~ : Bool = true,
 ) -> Result[ExtractedGlyph, @shape.MsdfError] {
   let metrics = match self.glyph_metrics(glyph_id) {
     Err(e) => return Err(e)
@@ -1072,9 +1076,9 @@ pub fn TtfFont::load_glyph_by_id(
 /// Extracts outline and metrics for a Unicode scalar value (`codepoint`).
 pub fn TtfFont::load_glyph_by_codepoint(
   self : TtfFont,
-  codepoint : Int,
-  normalize_em? : Bool = true,
-  orient? : Bool = true,
+  codepoint : Int32,
+  normalize_em~ : Bool = true,
+  orient~ : Bool = true,
 ) -> Result[ExtractedGlyph, @shape.MsdfError] {
   match self.lookup_glyph_id(codepoint) {
     Err(e) => Err(e)
@@ -1088,8 +1092,8 @@ pub fn TtfFont::load_glyph_by_codepoint(
 pub fn TtfFont::load_glyph_by_char(
   self : TtfFont,
   ch : Char,
-  normalize_em? : Bool = true,
-  orient? : Bool = true,
+  normalize_em~ : Bool = true,
+  orient~ : Bool = true,
 ) -> Result[ExtractedGlyph, @shape.MsdfError] {
   self.load_glyph_by_codepoint(ch.to_int(), normalize_em~, orient~)
 }

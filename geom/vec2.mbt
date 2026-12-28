@@ -1,9 +1,10 @@
 ///|
 /// 2D Euclidean vector / point in double precision.
+#derive(Eq, Debug)
 pub(all) struct Vec2 {
   x : Double
   y : Double
-} derive(Eq, Debug)
+}
 
 ///|
 /// Creates a 2D vector `(x, y)`.
@@ -86,7 +87,7 @@ pub fn Vec2::distance_to(self : Vec2, other : Vec2) -> Double {
 ///|
 /// Normalize vector. If length is zero, returns (0, 0) when `allow_zero` is true,
 /// or (0, 1) otherwise (matching msdfgen fallback convention).
-pub fn Vec2::normalize(self : Vec2, allow_zero? : Bool = false) -> Vec2 {
+pub fn Vec2::normalize(self : Vec2, allow_zero~ : Bool = false) -> Vec2 {
   let len = self.length()
   if len > 0.0 {
     { x: self.x / len, y: self.y / len, }
@@ -105,12 +106,13 @@ pub fn Vec2::lerp(self : Vec2, other : Vec2, t : Double) -> Vec2 {
 
 ///|
 /// Axis-aligned bounding box.
+#derive(Eq, Debug)
 pub(all) struct Bounds {
   left : Double
   bottom : Double
   right : Double
   top : Double
-} derive(Eq, Debug)
+}
 
 ///|
 /// Constructs an axis-aligned bounding box from `(left, bottom, right, top)`.
@@ -215,10 +217,11 @@ pub fn Bounds::distance_sq_to(self : Bounds, p : Vec2) -> Double {
 /// Signed distance with orthogonality tie-breaker.
 /// Positive distance means inside a positively oriented (CCW, Y-up) shape;
 /// negative means outside.
+#derive(Eq, Debug)
 pub(all) struct SignedDistance {
   distance : Double
   orthogonality : Double
-} derive(Eq, Debug)
+}
 
 ///|
 /// Returns an initial sentinel `SignedDistance` far outside (`-1e240`, orthogonality `0`).
@@ -257,10 +260,11 @@ pub fn SignedDistance::is_closer_than(
 ///|
 /// Maps shape-space coordinates to bitmap pixel-space coordinates:
 /// pixel = scale * (shape + translate).
+#derive(Eq, Debug)
 pub(all) struct Projection {
   scale : Vec2
   translate : Vec2
-} derive(Eq, Debug)
+}
 
 ///|
 /// Constructs an affine `Projection` with per-axis `scale` and `translate`.
@@ -291,8 +295,8 @@ pub fn Projection::unproject(self : Projection, pixel : Vec2) -> Vec2 {
 /// `width x height` bitmap with `padding_px` margin on every side.
 pub fn Projection::autoframe(
   bounds : Bounds,
-  width : Int,
-  height : Int,
+  width : Int32,
+  height : Int32,
   padding_px : Double,
 ) -> Projection {
   let w = width.to_double()
@@ -327,10 +331,11 @@ pub fn Projection::autoframe(
 ///|
 /// Maps signed distance in shape space to normalized [0, 1] range:
 /// 0.5 + distance / range_in_shape_units.
+#derive(Eq, Debug)
 pub(all) struct DistanceRange {
   lower : Double
   upper : Double
-} derive(Eq, Debug)
+}
 
 ///|
 /// Constructs a symmetric `DistanceRange` spanning `[-width/2, +width/2]`.

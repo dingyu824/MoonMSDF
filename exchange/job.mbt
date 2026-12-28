@@ -20,7 +20,7 @@ let hex_byte_table : FixedArray[String] = {
     '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 'e', 'f',
   ]
   FixedArray::makei(256, fn(i) {
-    let sb = StringBuilder(size_hint=2)
+    let sb = StringBuilder(capacity=2)
     sb.write_char(digits[(i >> 4) & 0xF])
     sb.write_char(digits[i & 0xF])
     sb.to_string()
@@ -37,7 +37,7 @@ fn write_hex_json_string(sb : StringBuilder, bytes : Array[Byte]) -> Unit {
 }
 
 ///|
-fn hex_nibble_code(code : Int) -> Int {
+fn hex_nibble_code(code : Int32) -> Int32 {
   if code >= 48 && code <= 57 {
     code - 48
   } else if code >= 97 && code <= 102 {
@@ -52,7 +52,7 @@ fn hex_nibble_code(code : Int) -> Int {
 ///|
 fn hex_to_bytes(
   s : String,
-  max_bytes : Int,
+  max_bytes : Int32,
 ) -> Result[Array[Byte], @shape.MsdfError] {
   let len = s.length()
   if (len & 1) != 0 {
@@ -120,7 +120,7 @@ fn get_opt_string(obj : Map[String, Json], key : String) -> String? {
 }
 
 ///|
-fn get_opt_int(obj : Map[String, Json], key : String) -> Int? {
+fn get_opt_int(obj : Map[String, Json], key : String) -> Int32? {
   match obj.get(key) {
     Some(Number(v, ..)) => Some(v.to_int())
     _ => None
@@ -331,7 +331,7 @@ fn run_single_job(
   } else {
     512
   }
-  let sb = StringBuilder(size_hint=single_hint)
+  let sb = StringBuilder(capacity=single_hint)
   sb.write_string("{\"ok\":true,\"task\":\"single\",\"mode\":")
   write_escaped(sb, mode_str)
   sb.write_string(
@@ -515,10 +515,10 @@ fn run_compare_job(
 fn parse_int_array(
   obj : Map[String, Json],
   key : String,
-) -> Result[Array[Int], @shape.MsdfError] {
+) -> Result[Array[Int32], @shape.MsdfError] {
   match obj.get(key) {
     Some(Array(arr)) => {
-      let out : Array[Int] = Array(capacity=arr.length())
+      let out : Array[Int32] = Array(capacity=arr.length())
       for item in arr {
         match item {
           Number(v, ..) => out.push(v.to_int())
@@ -717,7 +717,7 @@ fn run_atlas_job(
       Some(p) => p.length() * 2 + 16
       None => 0
     })
-  let sb = StringBuilder(size_hint=hint)
+  let sb = StringBuilder(capacity=hint)
   sb.write_string("{\"ok\":true,\"task\":\"atlas\",\"manifest\":")
   sb.write_string(manifest_json)
   match png_opt {
@@ -736,7 +736,7 @@ fn run_atlas_job(
 /// with strict pre-allocation resource budgets and JSON nesting depth protection.
 pub fn run_job_json(
   input : String,
-  limits? : @shape.ResourceLimits = @shape.ResourceLimits::default(),
+  limits~ : @shape.ResourceLimits = @shape.ResourceLimits::default(),
 ) -> String {
   match limits.validate() {
     Err(e) => return format_msdf_error(e)
@@ -801,4 +801,11 @@ pub fn run_job_json(
     "inspect_ttf" => run_inspect_ttf_job(root, limits)
     _ => format_error_json("INVALID_CONFIG", "unsupported task '\{task}'")
   }
+}
+
+///|
+/// Foreign-library JS export entrypoint invoking `run_job_json` with default resource limits.
+#export_name("run_job_json")
+pub fn run_job_json_export(input : String) -> String {
+  run_job_json(input)
 }

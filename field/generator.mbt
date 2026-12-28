@@ -1,24 +1,27 @@
 ///|
 /// Distance field output mode.
+#derive(Eq, Debug)
 pub(all) enum FieldMode {
   Sdf
   Psdf
   Msdf
   Mtsdf
-} derive(Eq, Debug)
+}
 
 ///|
 /// Coloring algorithm selection when auto-coloring uncolored shapes.
+#derive(Eq, Debug)
 pub(all) enum ColoringStrategy {
   Simple
   InkTrap
-} derive(Eq, Debug)
+}
 
 ///|
 /// Unified generation parameters for SDF / PSDF / MSDF / MTSDF fields.
+#derive(Eq, Debug)
 pub(all) struct GeneratorConfig {
-  width : Int
-  height : Int
+  width : Int32
+  height : Int32
   projection : @geom.Projection
   px_range : Double
   fill_rule : @shape.FillRule
@@ -29,23 +32,23 @@ pub(all) struct GeneratorConfig {
   seed : UInt64
   error_correction : ErrorCorrectionConfig
   limits : @shape.ResourceLimits
-} derive(Eq, Debug)
+}
 
 ///|
 /// Creates a `GeneratorConfig` automatically framing `shape` inside `width x height`
 /// with `padding_px` margin and pixel distance range `px_range`.
 pub fn GeneratorConfig::autoframe(
   shape : @shape.Shape,
-  width : Int,
-  height : Int,
-  px_range? : Double = 4.0,
-  padding_px? : Double = 4.0,
-  fill_rule? : @shape.FillRule = @shape.NonZero,
-  overlap_support? : Bool = true,
-  coloring? : ColoringStrategy = Simple,
-  seed? : UInt64 = 0UL,
-  error_correction? : ErrorCorrectionConfig = ErrorCorrectionConfig::default(),
-  limits? : @shape.ResourceLimits = @shape.ResourceLimits::default(),
+  width : Int32,
+  height : Int32,
+  px_range~ : Double = 4.0,
+  padding_px~ : Double = 4.0,
+  fill_rule~ : @shape.FillRule = @shape.NonZero,
+  overlap_support~ : Bool = true,
+  coloring~ : ColoringStrategy = Simple,
+  seed~ : UInt64 = 0UL,
+  error_correction~ : ErrorCorrectionConfig = ErrorCorrectionConfig::default(),
+  limits~ : @shape.ResourceLimits = @shape.ResourceLimits::default(),
 ) -> Result[GeneratorConfig, @shape.MsdfError] {
   match shape.validate(limits~) {
     Err(e) => return Err(e)
@@ -94,12 +97,13 @@ pub fn GeneratorConfig::autoframe(
 ///|
 /// Generation result bundling the floating-point distance field, active projection,
 /// and error-correction diagnostics.
+#derive(Eq, Debug)
 pub(all) struct GeneratedField {
   bitmap : @image.FloatBitmap
   projection : @geom.Projection
   px_range : Double
   error_correction_stats : ErrorCorrectionStats
-} derive(Eq, Debug)
+}
 
 ///|
 priv struct ChannelDist {
@@ -114,14 +118,14 @@ priv struct ChannelDist {
 priv struct PreparedEdge {
   edge : @shape.EdgeSegment
   bounds : @geom.Bounds
-  color_bits : Int
+  color_bits : Int32
 }
 
 ///|
 priv struct PreparedContour {
   edges : Array[PreparedEdge]
   bounds : @geom.Bounds
-  winding : Int
+  winding : Int32
 }
 
 ///|
@@ -207,7 +211,7 @@ fn PreparedShape::scanline_crossings(
 fn can_prune_channel_edge(
   origin : @geom.Vec2,
   eb : @geom.Bounds,
-  bits : Int,
+  bits : Int32,
   min_all_abs : Double,
   min_r_abs : Double,
   min_g_abs : Double,
@@ -780,7 +784,7 @@ fn generate_scalar_impl(
 fn generate_multi_impl(
   shape : @shape.Shape,
   config : GeneratorConfig,
-  channels : Int,
+  channels : Int32,
 ) -> Result[GeneratedField, @shape.MsdfError] {
   match validate_config(shape, config) {
     Err(e) => return Err(e)

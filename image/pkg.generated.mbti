@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "dingyu824/moonmsdf/image"
 
 import {
@@ -16,55 +16,58 @@ pub fn evaluate_reconstruction(FloatBitmap, FloatBitmap, threshold? : Double) ->
 
 pub fn float_to_unorm8(Double) -> Byte
 
-pub fn render_msdf(FloatBitmap, Int, Int, Double, limits? : @shape.ResourceLimits) -> Result[FloatBitmap, @shape.MsdfError]
+pub fn render_msdf(FloatBitmap, Int32, Int32, Double, limits? : @shape.ResourceLimits) -> Result[FloatBitmap, @shape.MsdfError]
 
-pub fn render_reference_mask(@shape.Shape, @geom.Projection, Int, Int, Int, Int, fill_rule? : @shape.FillRule, limits? : @shape.ResourceLimits) -> Result[FloatBitmap, @shape.MsdfError]
+pub fn render_reference_mask(@shape.Shape, @geom.Projection, Int32, Int32, Int32, Int32, fill_rule? : @shape.FillRule, limits? : @shape.ResourceLimits) -> Result[FloatBitmap, @shape.MsdfError]
 
-pub fn render_sdf(FloatBitmap, Int, Int, Double, limits? : @shape.ResourceLimits) -> Result[FloatBitmap, @shape.MsdfError]
+pub fn render_sdf(FloatBitmap, Int32, Int32, Double, limits? : @shape.ResourceLimits) -> Result[FloatBitmap, @shape.MsdfError]
 
-pub fn sample_bilinear(FloatBitmap, Double, Double, Int) -> Double
+pub fn sample_bilinear(FloatBitmap, Double, Double, Int32) -> Double
 
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) struct ByteBitmap {
-  width : Int
-  height : Int
-  channels : Int
+  width : Int32
+  height : Int32
+  channels : Int32
   data : Array[Byte]
-} derive(Eq, @debug.Debug)
-pub fn ByteBitmap::blit(Self, Self, Int, Int) -> Result[Unit, @shape.MsdfError]
-pub fn ByteBitmap::get(Self, Int, Int, Int) -> Byte
-pub fn ByteBitmap::new(Int, Int, Int, fill? : Byte, limits? : @shape.ResourceLimits) -> Result[Self, @shape.MsdfError]
-pub fn ByteBitmap::set(Self, Int, Int, Int, Byte) -> Unit
+}
+pub fn ByteBitmap::blit(Self, Self, Int32, Int32) -> Result[Unit, @shape.MsdfError]
+pub fn ByteBitmap::get(Self, Int32, Int32, Int32) -> Byte
+pub fn ByteBitmap::new(Int32, Int32, Int32, fill? : Byte, limits? : @shape.ResourceLimits) -> Result[Self, @shape.MsdfError]
+pub fn ByteBitmap::set(Self, Int32, Int32, Int32, Byte) -> Unit
 
+#derive(Eq, @debug.Debug)
 pub(all) struct FloatBitmap {
-  width : Int
-  height : Int
-  channels : Int
+  width : Int32
+  height : Int32
+  channels : Int32
   data : Array[Double]
-} derive(Eq, @debug.Debug)
+}
 pub fn FloatBitmap::clone(Self) -> Self
-pub fn FloatBitmap::get(Self, Int, Int, Int) -> Double
-pub fn FloatBitmap::index(Self, Int, Int, Int) -> Int
-pub fn FloatBitmap::new(Int, Int, Int, fill? : Double, limits? : @shape.ResourceLimits) -> Result[Self, @shape.MsdfError]
-pub fn FloatBitmap::set(Self, Int, Int, Int, Double) -> Unit
-pub fn FloatBitmap::set_rgb(Self, Int, Int, Double, Double, Double) -> Unit
-pub fn FloatBitmap::set_rgba(Self, Int, Int, Double, Double, Double, Double) -> Unit
+pub fn FloatBitmap::get(Self, Int32, Int32, Int32) -> Double
+pub fn FloatBitmap::index(Self, Int32, Int32, Int32) -> Int32
+pub fn FloatBitmap::new(Int32, Int32, Int32, fill? : Double, limits? : @shape.ResourceLimits) -> Result[Self, @shape.MsdfError]
+pub fn FloatBitmap::set(Self, Int32, Int32, Int32, Double) -> Unit
+pub fn FloatBitmap::set_rgb(Self, Int32, Int32, Double, Double, Double) -> Unit
+pub fn FloatBitmap::set_rgba(Self, Int32, Int32, Double, Double, Double, Double) -> Unit
 pub fn FloatBitmap::to_byte_bitmap(Self) -> ByteBitmap
 
+#derive(Eq, @debug.Debug)
 pub(all) struct ReconstructionMetrics {
-  total_pixels : Int
-  intersection : Int
-  union_pixels : Int
-  error_pixels : Int
-  false_positives : Int
-  false_negatives : Int
+  total_pixels : Int32
+  intersection : Int32
+  union_pixels : Int32
+  error_pixels : Int32
+  false_positives : Int32
+  false_negatives : Int32
   iou : Double
   dice : Double
   error_rate : Double
   mean_abs_error : Double
-} derive(Eq, @debug.Debug)
+}
 
 // Type aliases
 

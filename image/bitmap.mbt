@@ -1,30 +1,32 @@
 ///|
 /// Floating-point bitmap stored in row-major top-to-bottom scanline order
 /// (`y = 0` is the top row, `y = height - 1` is the bottom row).
+#derive(Eq, Debug)
 pub(all) struct FloatBitmap {
-  width : Int
-  height : Int
-  channels : Int
+  width : Int32
+  height : Int32
+  channels : Int32
   data : Array[Double]
-} derive(Eq, Debug)
+}
 
 ///|
 /// 8-bit unsigned bitmap in row-major top-to-bottom scanline order.
+#derive(Eq, Debug)
 pub(all) struct ByteBitmap {
-  width : Int
-  height : Int
-  channels : Int
+  width : Int32
+  height : Int32
+  channels : Int32
   data : Array[Byte]
-} derive(Eq, Debug)
+}
 
 ///|
 /// Allocates a `width x height` floating-point bitmap with `channels` (`1`, `3`, or `4`) initialized to `fill`.
 pub fn FloatBitmap::new(
-  width : Int,
-  height : Int,
-  channels : Int,
-  fill? : Double = 0.0,
-  limits? : @shape.ResourceLimits = @shape.ResourceLimits::default(),
+  width : Int32,
+  height : Int32,
+  channels : Int32,
+  fill~ : Double = 0.0,
+  limits~ : @shape.ResourceLimits = @shape.ResourceLimits::default(),
 ) -> Result[FloatBitmap, @shape.MsdfError] {
   if channels != 1 && channels != 3 && channels != 4 {
     return Err(InvalidBitmap("channels must be 1, 3, or 4"))
@@ -58,7 +60,12 @@ pub fn FloatBitmap::clone(self : FloatBitmap) -> FloatBitmap {
 
 ///|
 /// Computes the flat array offset for pixel `(x, y)` and channel `c`.
-pub fn FloatBitmap::index(self : FloatBitmap, x : Int, y : Int, c : Int) -> Int {
+pub fn FloatBitmap::index(
+  self : FloatBitmap,
+  x : Int32,
+  y : Int32,
+  c : Int32,
+) -> Int32 {
   (y * self.width + x) * self.channels + c
 }
 
@@ -66,9 +73,9 @@ pub fn FloatBitmap::index(self : FloatBitmap, x : Int, y : Int, c : Int) -> Int 
 /// Reads the floating-point sample at pixel `(x, y)` and channel `c`.
 pub fn FloatBitmap::get(
   self : FloatBitmap,
-  x : Int,
-  y : Int,
-  c : Int,
+  x : Int32,
+  y : Int32,
+  c : Int32,
 ) -> Double {
   self.data[self.index(x, y, c)]
 }
@@ -77,9 +84,9 @@ pub fn FloatBitmap::get(
 /// Writes `val` to pixel `(x, y)` and channel `c`.
 pub fn FloatBitmap::set(
   self : FloatBitmap,
-  x : Int,
-  y : Int,
-  c : Int,
+  x : Int32,
+  y : Int32,
+  c : Int32,
   val : Double,
 ) -> Unit {
   self.data[self.index(x, y, c)] = val
@@ -89,8 +96,8 @@ pub fn FloatBitmap::set(
 /// Writes the RGB channels `(r, g, b)` at pixel `(x, y)`.
 pub fn FloatBitmap::set_rgb(
   self : FloatBitmap,
-  x : Int,
-  y : Int,
+  x : Int32,
+  y : Int32,
   r : Double,
   g : Double,
   b : Double,
@@ -105,8 +112,8 @@ pub fn FloatBitmap::set_rgb(
 /// Writes the RGBA channels `(r, g, b, a)` at pixel `(x, y)`.
 pub fn FloatBitmap::set_rgba(
   self : FloatBitmap,
-  x : Int,
-  y : Int,
+  x : Int32,
+  y : Int32,
   r : Double,
   g : Double,
   b : Double,
@@ -146,11 +153,11 @@ pub fn FloatBitmap::to_byte_bitmap(self : FloatBitmap) -> ByteBitmap {
 ///|
 /// Allocates an 8-bit `width x height` bitmap with `channels` (`1`, `3`, or `4`) initialized to `fill`.
 pub fn ByteBitmap::new(
-  width : Int,
-  height : Int,
-  channels : Int,
-  fill? : Byte = b'\x00',
-  limits? : @shape.ResourceLimits = @shape.ResourceLimits::default(),
+  width : Int32,
+  height : Int32,
+  channels : Int32,
+  fill~ : Byte = b'\x00',
+  limits~ : @shape.ResourceLimits = @shape.ResourceLimits::default(),
 ) -> Result[ByteBitmap, @shape.MsdfError] {
   if channels != 1 && channels != 3 && channels != 4 {
     return Err(InvalidBitmap("channels must be 1, 3, or 4"))
@@ -165,7 +172,12 @@ pub fn ByteBitmap::new(
 
 ///|
 /// Reads the 8-bit sample at pixel `(x, y)` and channel `c`.
-pub fn ByteBitmap::get(self : ByteBitmap, x : Int, y : Int, c : Int) -> Byte {
+pub fn ByteBitmap::get(
+  self : ByteBitmap,
+  x : Int32,
+  y : Int32,
+  c : Int32,
+) -> Byte {
   self.data[(y * self.width + x) * self.channels + c]
 }
 
@@ -173,9 +185,9 @@ pub fn ByteBitmap::get(self : ByteBitmap, x : Int, y : Int, c : Int) -> Byte {
 /// Writes an 8-bit sample `val` to pixel `(x, y)` and channel `c`.
 pub fn ByteBitmap::set(
   self : ByteBitmap,
-  x : Int,
-  y : Int,
-  c : Int,
+  x : Int32,
+  y : Int32,
+  c : Int32,
   val : Byte,
 ) -> Unit {
   self.data[(y * self.width + x) * self.channels + c] = val
@@ -186,8 +198,8 @@ pub fn ByteBitmap::set(
 pub fn ByteBitmap::blit(
   self : ByteBitmap,
   src : ByteBitmap,
-  dst_x : Int,
-  dst_y : Int,
+  dst_x : Int32,
+  dst_y : Int32,
 ) -> Result[Unit, @shape.MsdfError] {
   if self.channels != src.channels {
     return Err(InvalidBitmap("blit channel count mismatch"))

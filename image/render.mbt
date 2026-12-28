@@ -6,7 +6,7 @@ pub fn sample_bilinear(
   bm : FloatBitmap,
   x : Double,
   y : Double,
-  channel : Int,
+  channel : Int32,
 ) -> Double {
   let fx = @geom.clamp(x - 0.5, 0.0, (bm.width - 1).to_double())
   let fy = @geom.clamp(y - 0.5, 0.0, (bm.height - 1).to_double())
@@ -31,10 +31,10 @@ pub fn sample_bilinear(
 /// Reconstructs an anti-aliased grayscale mask from a 1-channel SDF/PSDF field.
 pub fn render_sdf(
   field : FloatBitmap,
-  out_width : Int,
-  out_height : Int,
+  out_width : Int32,
+  out_height : Int32,
   px_range : Double,
-  limits? : @shape.ResourceLimits = @shape.ResourceLimits::default(),
+  limits~ : @shape.ResourceLimits = @shape.ResourceLimits::default(),
 ) -> Result[FloatBitmap, @shape.MsdfError] {
   if field.channels != 1 {
     return Err(InvalidBitmap("render_sdf requires a 1-channel FloatBitmap"))
@@ -72,10 +72,10 @@ pub fn render_sdf(
 /// 4-channel MTSDF field using bilinear RGB sampling + `median(r, g, b)`.
 pub fn render_msdf(
   field : FloatBitmap,
-  out_width : Int,
-  out_height : Int,
+  out_width : Int32,
+  out_height : Int32,
   px_range : Double,
-  limits? : @shape.ResourceLimits = @shape.ResourceLimits::default(),
+  limits~ : @shape.ResourceLimits = @shape.ResourceLimits::default(),
 ) -> Result[FloatBitmap, @shape.MsdfError] {
   if field.channels != 3 && field.channels != 4 {
     return Err(
@@ -119,12 +119,12 @@ pub fn render_msdf(
 pub fn render_reference_mask(
   shape : @shape.Shape,
   proj : @geom.Projection,
-  field_width : Int,
-  field_height : Int,
-  out_width : Int,
-  out_height : Int,
-  fill_rule? : @shape.FillRule = @shape.NonZero,
-  limits? : @shape.ResourceLimits = @shape.ResourceLimits::default(),
+  field_width : Int32,
+  field_height : Int32,
+  out_width : Int32,
+  out_height : Int32,
+  fill_rule~ : @shape.FillRule = @shape.NonZero,
+  limits~ : @shape.ResourceLimits = @shape.ResourceLimits::default(),
 ) -> Result[FloatBitmap, @shape.MsdfError] {
   match shape.validate(limits~) {
     Err(e) => return Err(e)
@@ -163,18 +163,19 @@ pub fn render_reference_mask(
 
 ///|
 /// Quantitative accuracy summary comparing a reconstructed mask against a reference mask.
+#derive(Eq, Debug)
 pub(all) struct ReconstructionMetrics {
-  total_pixels : Int
-  intersection : Int
-  union_pixels : Int
-  error_pixels : Int
-  false_positives : Int
-  false_negatives : Int
+  total_pixels : Int32
+  intersection : Int32
+  union_pixels : Int32
+  error_pixels : Int32
+  false_positives : Int32
+  false_negatives : Int32
   iou : Double
   dice : Double
   error_rate : Double
   mean_abs_error : Double
-} derive(Eq, Debug)
+}
 
 ///|
 /// Evaluates binary thresholded (at `threshold = 0.5`) IoU, Dice, error pixel counts,
@@ -182,7 +183,7 @@ pub(all) struct ReconstructionMetrics {
 pub fn evaluate_reconstruction(
   reconstructed : FloatBitmap,
   reference : FloatBitmap,
-  threshold? : Double = 0.5,
+  threshold~ : Double = 0.5,
 ) -> Result[ReconstructionMetrics, @shape.MsdfError] {
   if reconstructed.channels != 1 || reference.channels != 1 {
     return Err(

@@ -1,5 +1,6 @@
 ///|
 /// RGB bitmask color assigned to contour edges for multi-channel distance fields.
+#derive(Eq, Debug)
 pub(all) enum EdgeColor {
   Black
   Red
@@ -9,11 +10,11 @@ pub(all) enum EdgeColor {
   Magenta
   Cyan
   White
-} derive(Eq, Debug)
+}
 
 ///|
 /// Converts an `EdgeColor` to its 3-bit RGB mask (`0..7`).
-pub fn EdgeColor::to_bits(self : EdgeColor) -> Int {
+pub fn EdgeColor::to_bits(self : EdgeColor) -> Int32 {
   match self {
     Black => 0
     Red => 1
@@ -28,7 +29,7 @@ pub fn EdgeColor::to_bits(self : EdgeColor) -> Int {
 
 ///|
 /// Converts the lower 3 bits of `bits` into an `EdgeColor`.
-pub fn EdgeColor::from_bits(bits : Int) -> EdgeColor {
+pub fn EdgeColor::from_bits(bits : Int32) -> EdgeColor {
   match bits & 7 {
     0 => Black
     1 => Red
@@ -79,29 +80,30 @@ pub fn EdgeColor::bit_xor(self : EdgeColor, other : EdgeColor) -> EdgeColor {
 
 ///|
 /// Parametric edge segment forming a closed contour.
+#derive(Eq, Debug)
 pub(all) enum EdgeSegment {
   Linear(p0~ : @geom.Vec2, p1~ : @geom.Vec2, color~ : EdgeColor)
   Quadratic(
     p0~ : @geom.Vec2,
     p1~ : @geom.Vec2,
     p2~ : @geom.Vec2,
-    color~ : EdgeColor
+    color~ : EdgeColor,
   )
   Cubic(
     p0~ : @geom.Vec2,
     p1~ : @geom.Vec2,
     p2~ : @geom.Vec2,
     p3~ : @geom.Vec2,
-    color~ : EdgeColor
+    color~ : EdgeColor,
   )
-} derive(Eq, Debug)
+}
 
 ///|
 /// Constructs a linear edge segment from `p0` to `p1`.
 pub fn EdgeSegment::linear(
   p0 : @geom.Vec2,
   p1 : @geom.Vec2,
-  color? : EdgeColor = White,
+  color~ : EdgeColor = White,
 ) -> EdgeSegment {
   Linear(p0~, p1~, color~)
 }
@@ -112,7 +114,7 @@ pub fn EdgeSegment::quadratic(
   p0 : @geom.Vec2,
   p1 : @geom.Vec2,
   p2 : @geom.Vec2,
-  color? : EdgeColor = White,
+  color~ : EdgeColor = White,
 ) -> EdgeSegment {
   Quadratic(p0~, p1~, p2~, color~)
 }
@@ -124,7 +126,7 @@ pub fn EdgeSegment::cubic(
   p1 : @geom.Vec2,
   p2 : @geom.Vec2,
   p3 : @geom.Vec2,
-  color? : EdgeColor = White,
+  color~ : EdgeColor = White,
 ) -> EdgeSegment {
   Cubic(p0~, p1~, p2~, p3~, color~)
 }
@@ -404,10 +406,11 @@ fn edge_double_signed_area(edge : EdgeSegment) -> Double {
 
 ///|
 /// Horizontal scanline crossing record: x-coordinate and crossing direction (+1 up, -1 down).
+#derive(Eq, Debug)
 pub(all) struct ScanlineCrossing {
   x : Double
-  direction : Int
-} derive(Eq, Debug)
+  direction : Int32
+}
 
 ///|
 fn solve_y_monotone(
@@ -527,9 +530,10 @@ pub fn EdgeSegment::scanline_intersections(
 
 ///|
 /// Closed contour composed of ordered edge segments.
+#derive(Eq, Debug)
 pub(all) struct Contour {
   edges : Array[EdgeSegment]
-} derive(Eq, Debug)
+}
 
 ///|
 /// Constructs a `Contour` from an ordered array of edge segments.
@@ -549,7 +553,7 @@ pub fn Contour::signed_area(self : Contour) -> Double {
 
 ///|
 /// Returns +1 for positively oriented (CCW), -1 for negatively oriented (CW), 0 if zero area.
-pub fn Contour::winding(self : Contour) -> Int {
+pub fn Contour::winding(self : Contour) -> Int32 {
   let a = self.signed_area()
   if a > 1.0e-12 {
     1
@@ -586,27 +590,29 @@ pub fn Contour::bounds(self : Contour) -> @geom.Bounds? {
 
 ///|
 /// Fill rule used for scanline winding classification and sign correction.
+#derive(Eq, Debug)
 pub(all) enum FillRule {
   NonZero
   EvenOdd
-} derive(Eq, Debug)
+}
 
 ///|
 /// Vector shape composed of zero or more closed contours.
+#derive(Eq, Debug)
 pub(all) struct Shape {
   contours : Array[Contour]
   y_axis_up : Bool
-} derive(Eq, Debug)
+}
 
 ///|
 /// Constructs a `Shape` from closed `contours` and coordinate orientation flag `y_axis_up`.
-pub fn Shape::new(contours : Array[Contour], y_axis_up? : Bool = true) -> Shape {
+pub fn Shape::new(contours : Array[Contour], y_axis_up~ : Bool = true) -> Shape {
   { contours, y_axis_up, }
 }
 
 ///|
 /// Returns the total number of edge segments across all contours.
-pub fn Shape::edge_count(self : Shape) -> Int {
+pub fn Shape::edge_count(self : Shape) -> Int32 {
   let mut n = 0
   for c in self.contours {
     n += c.edges.length()
@@ -618,7 +624,7 @@ pub fn Shape::edge_count(self : Shape) -> Int {
 /// Validates finiteness, non-emptiness, and resource budgets.
 pub fn Shape::validate(
   self : Shape,
-  limits? : ResourceLimits = ResourceLimits::default(),
+  limits~ : ResourceLimits = ResourceLimits::default(),
 ) -> Result[Unit, MsdfError] {
   match limits.validate() {
     Err(e) => return Err(e)
@@ -672,7 +678,7 @@ pub fn Shape::normalize(self : Shape) -> Shape {
 ///|
 /// Flips all Y coordinates around `mirror_y` (y' = mirror_y - y) and reverses
 /// edge winding so positive-area semantics are preserved in the flipped frame.
-pub fn Shape::flip_y(self : Shape, mirror_y? : Double = 0.0) -> Shape {
+pub fn Shape::flip_y(self : Shape, mirror_y~ : Double = 0.0) -> Shape {
   let map_pt = fn(p : @geom.Vec2) -> @geom.Vec2 {
     @geom.Vec2::new(p.x, mirror_y - p.y)
   }
@@ -746,7 +752,7 @@ pub fn Shape::scanline_crossings(
 
 ///|
 /// Evaluates the exact scanline winding number at point `p`.
-pub fn Shape::winding_at(self : Shape, p : @geom.Vec2) -> Int {
+pub fn Shape::winding_at(self : Shape, p : @geom.Vec2) -> Int32 {
   let crossings = self.scanline_crossings(p.y)
   let mut w = 0
   for cr in crossings {
@@ -764,7 +770,7 @@ pub fn Shape::winding_at(self : Shape, p : @geom.Vec2) -> Int {
 pub fn Shape::contains_point(
   self : Shape,
   p : @geom.Vec2,
-  fill_rule? : FillRule = NonZero,
+  fill_rule~ : FillRule = NonZero,
 ) -> Bool {
   let w = self.winding_at(p)
   match fill_rule {
@@ -827,13 +833,13 @@ pub struct ShapeBuilder {
   mut cursor : @geom.Vec2?
   mut has_error : MsdfError?
   limits : ResourceLimits
-  mut total_edges : Int
+  mut total_edges : Int32
 }
 
 ///|
 /// Creates a new `ShapeBuilder` enforcing `limits`.
 pub fn ShapeBuilder::new(
-  limits? : ResourceLimits = ResourceLimits::default(),
+  limits~ : ResourceLimits = ResourceLimits::default(),
 ) -> ShapeBuilder {
   {
     contours: [],
@@ -991,7 +997,7 @@ pub fn ShapeBuilder::close(self : ShapeBuilder) -> ShapeBuilder {
 /// Finalizes, normalizes, and validates the constructed `Shape`.
 pub fn ShapeBuilder::build(
   self : ShapeBuilder,
-  y_axis_up? : Bool = true,
+  y_axis_up~ : Bool = true,
 ) -> Result[Shape, MsdfError] {
   self.finish_open_contour()
   match self.has_error {

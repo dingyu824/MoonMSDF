@@ -19,12 +19,12 @@ fn SeedState::next_u64(self : SeedState) -> UInt64 {
 }
 
 ///|
-fn SeedState::extract_bit(self : SeedState) -> Int {
+fn SeedState::extract_bit(self : SeedState) -> Int32 {
   (self.next_u64() & 1UL).to_int()
 }
 
 ///|
-fn SeedState::extract_mod3(self : SeedState) -> Int {
+fn SeedState::extract_mod3(self : SeedState) -> Int32 {
   (self.next_u64() % 3UL).to_int()
 }
 
@@ -77,8 +77,8 @@ fn switch_color(
 fn find_corners(
   edges : Array[@shape.EdgeSegment],
   cross_threshold : Double,
-) -> Array[Int] {
-  let corners : Array[Int] = []
+) -> Array[Int32] {
+  let corners : Array[Int32] = []
   let n = edges.length()
   if n == 0 {
     return corners
@@ -95,7 +95,7 @@ fn find_corners(
 }
 
 ///|
-fn symmetrical_trichotomy(position : Int, n : Int) -> Int {
+fn symmetrical_trichotomy(position : Int32, n : Int32) -> Int32 {
   let pos = position.to_double() + 0.5
   let denom = n.to_double()
   (3.0 + 2.875 * pos / denom - 1.4375 + 0.5).floor().to_int() - 3
@@ -212,8 +212,8 @@ fn approx_edge_length(edge : @shape.EdgeSegment) -> Double {
 /// Returns a new colored `Shape` without mutating the input.
 pub fn edge_color_simple(
   shape : @shape.Shape,
-  angle_threshold? : Double = 3.0,
-  seed? : UInt64 = 0UL,
+  angle_threshold~ : Double = 3.0,
+  seed~ : UInt64 = 0UL,
 ) -> Result[@shape.Shape, @shape.MsdfError] {
   if !@geom.is_finite_double(angle_threshold) ||
     angle_threshold <= 0.0 ||
@@ -239,8 +239,8 @@ pub fn edge_color_simple(
 /// channel switch needed by adjacent primary strokes.
 pub fn edge_color_ink_trap(
   shape : @shape.Shape,
-  angle_threshold? : Double = 3.0,
-  seed? : UInt64 = 0UL,
+  angle_threshold~ : Double = 3.0,
+  seed~ : UInt64 = 0UL,
 ) -> Result[@shape.Shape, @shape.MsdfError] {
   if !@geom.is_finite_double(angle_threshold) ||
     angle_threshold <= 0.0 ||

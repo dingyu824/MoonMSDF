@@ -1,21 +1,23 @@
 ///|
 /// Input item describing one glyph or icon to pack into an atlas.
+#derive(Eq, Debug)
 pub(all) struct AtlasItem {
   id : String
-  codepoint : Int?
+  codepoint : Int32?
   shape : @shape.Shape?
   advance : Double
-  width : Int
-  height : Int
+  width : Int32
+  height : Int32
   glyph_padding_px : Double
-} derive(Eq, Debug)
+}
 
 ///|
 /// Configuration for multi-glyph atlas packing and field generation.
+#derive(Eq, Debug)
 pub(all) struct AtlasConfig {
-  max_width : Int
-  max_height : Int
-  cell_padding : Int
+  max_width : Int32
+  max_height : Int32
+  cell_padding : Int32
   power_of_two : Bool
   mode : @field.FieldMode
   px_range : Double
@@ -24,7 +26,7 @@ pub(all) struct AtlasConfig {
   seed : UInt64
   error_correction : @field.ErrorCorrectionConfig
   limits : @shape.ResourceLimits
-} derive(Eq, Debug)
+}
 
 ///|
 /// Returns the default atlas packing and MTSDF generation configuration (`2048x2048` max, `cell_padding = 2`, `px_range = 4.0`).
@@ -46,42 +48,45 @@ pub fn AtlasConfig::default() -> AtlasConfig {
 
 ///|
 /// Placed glyph metadata inside the generated atlas.
+#derive(Eq, Debug)
 pub(all) struct AtlasGlyphEntry {
   id : String
-  codepoint : Int?
+  codepoint : Int32?
   advance : Double
   plane_bounds : @geom.Bounds?
-  atlas_x : Int
-  atlas_y : Int
-  atlas_w : Int
-  atlas_h : Int
+  atlas_x : Int32
+  atlas_y : Int32
+  atlas_w : Int32
+  atlas_h : Int32
   uv_left : Double
   uv_top : Double
   uv_right : Double
   uv_bottom : Double
-} derive(Eq, Debug)
+}
 
 ///|
 /// Generated atlas image and per-glyph layout/UV manifest.
+#derive(Eq, Debug)
 pub(all) struct AtlasResult {
   bitmap : @image.ByteBitmap
   mode : @field.FieldMode
   px_range : Double
-  cell_padding : Int
+  cell_padding : Int32
   font_metrics : @ttf.FontMetrics?
   glyphs : Array[AtlasGlyphEntry]
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq)
 priv struct Rect {
-  x : Int
-  y : Int
-  w : Int
-  h : Int
-} derive(Eq)
+  x : Int32
+  y : Int32
+  w : Int32
+  h : Int32
+}
 
 ///|
-fn next_pow2(n : Int) -> Int {
+fn next_pow2(n : Int32) -> Int32 {
   let mut p = 1
   while p < n && p < 1073741824 {
     p = p << 1
@@ -106,12 +111,12 @@ fn rect_contains(outer : Rect, inner : Rect) -> Bool {
 /// Attempts deterministic MaxRects (Best Short Side Fit) packing of `(index, w, h)`
 /// boxes into a fixed `bin_w x bin_h` canvas. Returns placed `(x, y)` per box or `None`.
 fn try_pack_maxrects(
-  boxes : Array[(Int, Int, Int)],
-  bin_w : Int,
-  bin_h : Int,
-) -> Array[(Int, Int, Int)]? {
+  boxes : Array[(Int32, Int32, Int32)],
+  bin_w : Int32,
+  bin_h : Int32,
+) -> Array[(Int32, Int32, Int32)]? {
   let free_rects : Array[Rect] = [{ x: 0, y: 0, w: bin_w, h: bin_h, }]
-  let placed : Array[(Int, Int, Int)] = Array(capacity=boxes.length())
+  let placed : Array[(Int32, Int32, Int32)] = Array(capacity=boxes.length())
 
   for item in boxes {
     let (orig_idx, bw, bh) = item
@@ -204,7 +209,7 @@ fn try_pack_maxrects(
 }
 
 ///|
-fn channels_for_mode(mode : @field.FieldMode) -> Int {
+fn channels_for_mode(mode : @field.FieldMode) -> Int32 {
   match mode {
     @field.Sdf | @field.Psdf => 1
     @field.Msdf => 3
@@ -216,8 +221,8 @@ fn channels_for_mode(mode : @field.FieldMode) -> Int {
 /// Packs and generates a multi-glyph distance field atlas.
 pub fn build_atlas(
   items : Array[AtlasItem],
-  config? : AtlasConfig = AtlasConfig::default(),
-  font_metrics? : @ttf.FontMetrics? = None,
+  config~ : AtlasConfig = AtlasConfig::default(),
+  font_metrics~ : @ttf.FontMetrics? = None,
 ) -> Result[AtlasResult, @shape.MsdfError] {
   match config.limits.validate() {
     Err(e) => return Err(e)
@@ -243,7 +248,7 @@ pub fn build_atlas(
 
   let pad = config.cell_padding
   // Collect non-empty boxes for packing
-  let pack_boxes : Array[(Int, Int, Int)] = []
+  let pack_boxes : Array[(Int32, Int32, Int32)] = []
   let mut total_area = 0
   let mut min_w = 0
   let mut min_h = 0
@@ -344,7 +349,7 @@ pub fn build_atlas(
 
   let mut final_w = try_w
   let mut final_h = try_h
-  let mut placements : Array[(Int, Int, Int)]? = None
+  let mut placements : Array[(Int32, Int32, Int32)]? = None
 
   for _attempt = 0; _attempt < 24; _attempt = _attempt + 1 {
     let usable_w = final_w - pad
@@ -429,7 +434,7 @@ pub fn build_atlas(
   }
 
   // Record placement lookup by original item index
-  let pos_map : Array[(Bool, Int, Int)] = Array::make(
+  let pos_map : Array[(Bool, Int32, Int32)] = Array::make(
     items.length(),
     (false, 0, 0),
   )
@@ -525,10 +530,10 @@ pub fn build_atlas(
 /// Builds a multi-glyph atlas directly from a parsed `TtfFont` and list of Unicode codepoints.
 pub fn build_ttf_atlas(
   font : @ttf.TtfFont,
-  codepoints : Array[Int],
-  glyph_size? : Int = 32,
-  glyph_padding_px? : Double = 3.0,
-  config? : AtlasConfig = AtlasConfig::default(),
+  codepoints : Array[Int32],
+  glyph_size~ : Int32 = 32,
+  glyph_padding_px~ : Double = 3.0,
+  config~ : AtlasConfig = AtlasConfig::default(),
 ) -> Result[AtlasResult, @shape.MsdfError] {
   if glyph_size <= 0 {
     return Err(InvalidConfig("glyph_size must be positive"))
@@ -560,7 +565,7 @@ pub fn build_ttf_atlas(
 /// Encodes the packed atlas bitmap into a standard zero-dependency PNG stream.
 pub fn AtlasResult::encode_png(
   self : AtlasResult,
-  limits? : @shape.ResourceLimits = @shape.ResourceLimits::default(),
+  limits~ : @shape.ResourceLimits = @shape.ResourceLimits::default(),
 ) -> Result[Array[Byte], @shape.MsdfError] {
   @image.encode_png(self.bitmap, limits~)
 }

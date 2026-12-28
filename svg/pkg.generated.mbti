@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "dingyu824/moonmsdf/svg"
 
 import {
@@ -15,11 +15,12 @@ pub fn parse_svg_path(String, flip_y? : Bool, mirror_y? : Double, orient? : Bool
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) struct SvgDocument {
   shape : @shape.Shape
   view_box : @geom.Bounds?
-  path_count : Int
-} derive(Eq, @debug.Debug)
+  path_count : Int32
+}
 
 // Type aliases
 

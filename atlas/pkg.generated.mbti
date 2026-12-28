@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "dingyu824/moonmsdf/atlas"
 
 import {
@@ -13,15 +13,16 @@ import {
 // Values
 pub fn build_atlas(Array[AtlasItem], config? : AtlasConfig, font_metrics? : @ttf.FontMetrics?) -> Result[AtlasResult, @shape.MsdfError]
 
-pub fn build_ttf_atlas(@ttf.TtfFont, Array[Int], glyph_size? : Int, glyph_padding_px? : Double, config? : AtlasConfig) -> Result[AtlasResult, @shape.MsdfError]
+pub fn build_ttf_atlas(@ttf.TtfFont, Array[Int32], glyph_size? : Int32, glyph_padding_px? : Double, config? : AtlasConfig) -> Result[AtlasResult, @shape.MsdfError]
 
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) struct AtlasConfig {
-  max_width : Int
-  max_height : Int
-  cell_padding : Int
+  max_width : Int32
+  max_height : Int32
+  cell_padding : Int32
   power_of_two : Bool
   mode : @field.FieldMode
   px_range : Double
@@ -30,42 +31,45 @@ pub(all) struct AtlasConfig {
   seed : UInt64
   error_correction : @field.ErrorCorrectionConfig
   limits : @shape.ResourceLimits
-} derive(Eq, @debug.Debug)
+}
 pub fn AtlasConfig::default() -> Self
 
+#derive(Eq, @debug.Debug)
 pub(all) struct AtlasGlyphEntry {
   id : String
-  codepoint : Int?
+  codepoint : Int32?
   advance : Double
   plane_bounds : @geom.Bounds?
-  atlas_x : Int
-  atlas_y : Int
-  atlas_w : Int
-  atlas_h : Int
+  atlas_x : Int32
+  atlas_y : Int32
+  atlas_w : Int32
+  atlas_h : Int32
   uv_left : Double
   uv_top : Double
   uv_right : Double
   uv_bottom : Double
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct AtlasItem {
   id : String
-  codepoint : Int?
+  codepoint : Int32?
   shape : @shape.Shape?
   advance : Double
-  width : Int
-  height : Int
+  width : Int32
+  height : Int32
   glyph_padding_px : Double
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct AtlasResult {
   bitmap : @image.ByteBitmap
   mode : @field.FieldMode
   px_range : Double
-  cell_padding : Int
+  cell_padding : Int32
   font_metrics : @ttf.FontMetrics?
   glyphs : Array[AtlasGlyphEntry]
-} derive(Eq, @debug.Debug)
+}
 pub fn AtlasResult::encode_png(Self, limits? : @shape.ResourceLimits) -> Result[Array[Byte], @shape.MsdfError]
 pub fn AtlasResult::to_manifest_json(Self) -> String
 

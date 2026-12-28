@@ -1,5 +1,5 @@
 ///|
-fn count_bits(bits : Int) -> Int {
+fn count_bits(bits : Int32) -> Int32 {
   (bits & 1) + ((bits >> 1) & 1) + ((bits >> 2) & 1)
 }
 

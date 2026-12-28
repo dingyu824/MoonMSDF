@@ -1,11 +1,11 @@
 ///|
-fn push_u16(buf : Array[Byte], v : Int) -> Unit {
+fn push_u16(buf : Array[Byte], v : Int32) -> Unit {
   buf.push(((v >> 8) & 0xFF).to_byte())
   buf.push((v & 0xFF).to_byte())
 }
 
 ///|
-fn push_u32(buf : Array[Byte], v : UInt) -> Unit {
+fn push_u32(buf : Array[Byte], v : UInt32) -> Unit {
   buf.push(((v >> 24) & 0xFFU).reinterpret_as_int().to_byte())
   buf.push(((v >> 16) & 0xFFU).reinterpret_as_int().to_byte())
   buf.push(((v >> 8) & 0xFFU).reinterpret_as_int().to_byte())

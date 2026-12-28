@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "dingyu824/moonmsdf/exchange"
 
 import {
@@ -7,6 +7,8 @@ import {
 
 // Values
 pub fn run_job_json(String, limits? : @shape.ResourceLimits) -> String
+
+pub fn run_job_json_export(String) -> String
 
 // Errors
 

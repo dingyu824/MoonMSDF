@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "dingyu824/moonmsdf/field"
 
 import {
@@ -24,47 +24,54 @@ pub fn generate_sdf(@shape.Shape, GeneratorConfig) -> Result[GeneratedField, @sh
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum ColoringStrategy {
   Simple
   InkTrap
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct ErrorCorrectionConfig {
   mode : ErrorCorrectionMode
   min_deviation_ratio : Double
   min_improve_ratio : Double
-} derive(Eq, @debug.Debug)
+}
 pub fn ErrorCorrectionConfig::default() -> Self
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ErrorCorrectionMode {
   Disabled
   EdgePriority
   Indiscriminate
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct ErrorCorrectionStats {
-  protected_pixels : Int
-  artifacts_detected : Int
-  corrected_pixels : Int
-} derive(Eq, @debug.Debug)
+  protected_pixels : Int32
+  artifacts_detected : Int32
+  corrected_pixels : Int32
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum FieldMode {
   Sdf
   Psdf
   Msdf
   Mtsdf
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct GeneratedField {
   bitmap : @image.FloatBitmap
   projection : @geom.Projection
   px_range : Double
   error_correction_stats : ErrorCorrectionStats
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct GeneratorConfig {
-  width : Int
-  height : Int
+  width : Int32
+  height : Int32
   projection : @geom.Projection
   px_range : Double
   fill_rule : @shape.FillRule
@@ -75,8 +82,8 @@ pub(all) struct GeneratorConfig {
   seed : UInt64
   error_correction : ErrorCorrectionConfig
   limits : @shape.ResourceLimits
-} derive(Eq, @debug.Debug)
-pub fn GeneratorConfig::autoframe(@shape.Shape, Int, Int, px_range? : Double, padding_px? : Double, fill_rule? : @shape.FillRule, overlap_support? : Bool, coloring? : ColoringStrategy, seed? : UInt64, error_correction? : ErrorCorrectionConfig, limits? : @shape.ResourceLimits) -> Result[Self, @shape.MsdfError]
+}
+pub fn GeneratorConfig::autoframe(@shape.Shape, Int32, Int32, px_range? : Double, padding_px? : Double, fill_rule? : @shape.FillRule, overlap_support? : Bool, coloring? : ColoringStrategy, seed? : UInt64, error_correction? : ErrorCorrectionConfig, limits? : @shape.ResourceLimits) -> Result[Self, @shape.MsdfError]
 
 // Type aliases
 

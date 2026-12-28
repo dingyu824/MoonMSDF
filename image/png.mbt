@@ -1,5 +1,5 @@
 ///|
-fn push_u32_be(out : Array[Byte], v : UInt) -> Unit {
+fn push_u32_be(out : Array[Byte], v : UInt32) -> Unit {
   out.push(((v >> 24) & 0xFFU).reinterpret_as_int().to_byte())
   out.push(((v >> 16) & 0xFFU).reinterpret_as_int().to_byte())
   out.push(((v >> 8) & 0xFFU).reinterpret_as_int().to_byte())
@@ -7,13 +7,13 @@ fn push_u32_be(out : Array[Byte], v : UInt) -> Unit {
 }
 
 ///|
-fn push_u16_le(out : Array[Byte], v : Int) -> Unit {
+fn push_u16_le(out : Array[Byte], v : Int32) -> Unit {
   out.push((v & 0xFF).to_byte())
   out.push(((v >> 8) & 0xFF).to_byte())
 }
 
 ///|
-fn build_crc32_table() -> FixedArray[UInt] {
+fn build_crc32_table() -> FixedArray[UInt32] {
   let table = FixedArray::make(256, 0U)
   for n = 0; n < 256; n = n + 1 {
     let mut c = n.reinterpret_as_uint()
@@ -30,12 +30,12 @@ fn build_crc32_table() -> FixedArray[UInt] {
 }
 
 ///|
-let crc32_table : FixedArray[UInt] = build_crc32_table()
+let crc32_table : FixedArray[UInt32] = build_crc32_table()
 
 ///|
 /// IEEE 802.3 CRC-32 used by PNG chunks (table-driven, bit-exact).
-fn crc32(bytes : Array[Byte], start : Int, len : Int) -> UInt {
-  let mut crc : UInt = 0xFFFFFFFFU
+fn crc32(bytes : Array[Byte], start : Int32, len : Int32) -> UInt32 {
+  let mut crc : UInt32 = 0xFFFFFFFFU
   let end = start + len
   for i = start; i < end; i = i + 1 {
     let idx = ((crc ^ bytes[i].to_int().reinterpret_as_uint()) & 0xFFU).reinterpret_as_int()
@@ -47,11 +47,11 @@ fn crc32(bytes : Array[Byte], start : Int, len : Int) -> UInt {
 ///|
 /// Adler-32 checksum used by RFC 1950 zlib stream inside PNG IDAT.
 /// Uses RFC 1950 NMAX = 5552 deferred modulo reduction (guaranteed overflow-free in UInt32).
-fn adler32(bytes : Array[Byte]) -> UInt {
-  let mod_adler : UInt = 65521U
+fn adler32(bytes : Array[Byte]) -> UInt32 {
+  let mod_adler : UInt32 = 65521U
   let nmax = 5552
-  let mut s1 : UInt = 1U
-  let mut s2 : UInt = 0U
+  let mut s1 : UInt32 = 1U
+  let mut s2 : UInt32 = 0U
   let n = bytes.length()
   let mut i = 0
   while i < n {
@@ -98,7 +98,7 @@ fn write_png_chunk(
 /// Uses RFC 1950/1951 uncompressed stored DEFLATE blocks with valid Adler-32 & CRC-32.
 pub fn encode_png(
   bm : ByteBitmap,
-  limits? : @shape.ResourceLimits = @shape.ResourceLimits::default(),
+  limits~ : @shape.ResourceLimits = @shape.ResourceLimits::default(),
 ) -> Result[Array[Byte], @shape.MsdfError] {
   let pixels = match limits.check_bitmap_size(bm.width, bm.height) {
     Err(e) => return Err(e)

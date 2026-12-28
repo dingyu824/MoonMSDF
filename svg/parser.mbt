@@ -1,7 +1,7 @@
 ///|
 priv struct PathScanner {
   chars : Array[Char]
-  mut pos : Int
+  mut pos : Int32
 }
 
 ///|
@@ -279,10 +279,10 @@ fn append_svg_arc(
 /// and auto-orients contours so outer loops are CCW and holes are CW.
 pub fn parse_svg_path(
   d : String,
-  flip_y? : Bool = true,
-  mirror_y? : Double = 0.0,
-  orient? : Bool = true,
-  limits? : @shape.ResourceLimits = @shape.ResourceLimits::default(),
+  flip_y~ : Bool = true,
+  mirror_y~ : Double = 0.0,
+  orient~ : Bool = true,
+  limits~ : @shape.ResourceLimits = @shape.ResourceLimits::default(),
 ) -> Result[@shape.Shape, @shape.MsdfError] {
   match limits.validate() {
     Err(e) => return Err(e)
@@ -625,14 +625,15 @@ pub fn parse_svg_path(
 
 ///|
 /// Extracted SVG document summary (all `<path d="...">` contours + optional viewBox).
+#derive(Eq, Debug)
 pub(all) struct SvgDocument {
   shape : @shape.Shape
   view_box : @geom.Bounds?
-  path_count : Int
-} derive(Eq, Debug)
+  path_count : Int32
+}
 
 ///|
-fn slice_chars(chars : Array[Char], start : Int, end : Int) -> String {
+fn slice_chars(chars : Array[Char], start : Int32, end : Int32) -> String {
   let sb = StringBuilder()
   for i = start; i < end; i = i + 1 {
     sb.write_char(chars[i])
@@ -641,7 +642,7 @@ fn slice_chars(chars : Array[Char], start : Int, end : Int) -> String {
 }
 
 ///|
-fn match_literal(chars : Array[Char], pos : Int, lit : String) -> Bool {
+fn match_literal(chars : Array[Char], pos : Int32, lit : String) -> Bool {
   let l = lit.to_array()
   if pos + l.length() > chars.length() {
     return false
@@ -724,9 +725,9 @@ fn extract_attr(tag : String, attr_name : String) -> String? {
 /// Parses a lightweight `<svg>` document, extracting optional `viewBox` and all `<path d="...">` elements.
 pub fn parse_svg_document(
   xml : String,
-  flip_y? : Bool = true,
-  orient? : Bool = true,
-  limits? : @shape.ResourceLimits = @shape.ResourceLimits::default(),
+  flip_y~ : Bool = true,
+  orient~ : Bool = true,
+  limits~ : @shape.ResourceLimits = @shape.ResourceLimits::default(),
 ) -> Result[SvgDocument, @shape.MsdfError] {
   match limits.validate() {
     Err(e) => return Err(e)

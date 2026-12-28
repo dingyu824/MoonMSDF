@@ -1,18 +1,20 @@
 ///|
 /// Strategy for eliminating bilinear interpolation artifacts in MSDF / MTSDF fields.
+#derive(Eq, Debug)
 pub(all) enum ErrorCorrectionMode {
   Disabled
   EdgePriority
   Indiscriminate
-} derive(Eq, Debug)
+}
 
 ///|
 /// Configuration for analytical bilinear error correction.
+#derive(Eq, Debug)
 pub(all) struct ErrorCorrectionConfig {
   mode : ErrorCorrectionMode
   min_deviation_ratio : Double
   min_improve_ratio : Double
-} derive(Eq, Debug)
+}
 
 ///|
 /// Returns the default `EdgePriority` 1-Lipschitz bilinear error-correction configuration (`min_deviation_ratio = 10/9`).
@@ -26,11 +28,12 @@ pub fn ErrorCorrectionConfig::default() -> ErrorCorrectionConfig {
 
 ///|
 /// Diagnostic summary returned alongside error correction.
+#derive(Eq, Debug)
 pub(all) struct ErrorCorrectionStats {
-  protected_pixels : Int
-  artifacts_detected : Int
-  corrected_pixels : Int
-} derive(Eq, Debug)
+  protected_pixels : Int32
+  artifacts_detected : Int32
+  corrected_pixels : Int32
+}
 
 ///|
 fn lerp_double(a : Double, b : Double, t : Double) -> Double {
@@ -60,7 +63,7 @@ fn check_artifact_pair(
   sign_a : Bool,
   span : Double,
   clash_thresh : Double,
-) -> Int {
+) -> Int32 {
   let d0 = aj - ai
   let d1 = bj - bi
   let denom = d0 - d1
@@ -109,7 +112,7 @@ fn has_bilinear_artifact(
   bb : Double,
   span : Double,
   min_deviation_ratio : Double,
-) -> Int {
+) -> Int32 {
   let clash_thresh = span * min_deviation_ratio
   // Fast exit: unless at least two channels exceed the 1-Lipschitz jump threshold,
   // no pairwise Voronoi artifact can exist.
@@ -152,8 +155,8 @@ fn has_bilinear_artifact(
 /// (where two orthogonal directions cross 0.5 cleanly without false sign flips).
 fn is_protected_corner_pixel(
   bm : @image.FloatBitmap,
-  x : Int,
-  y : Int,
+  x : Int32,
+  y : Int32,
   span : Double,
 ) -> Bool {
   let r = bm.get(x, y, 0)
@@ -223,8 +226,8 @@ fn is_protected_corner_pixel(
 pub fn error_correct_msdf(
   bm : @image.FloatBitmap,
   px_range : Double,
-  config? : ErrorCorrectionConfig = ErrorCorrectionConfig::default(),
-  true_sdf? : @image.FloatBitmap? = None,
+  config~ : ErrorCorrectionConfig = ErrorCorrectionConfig::default(),
+  true_sdf~ : @image.FloatBitmap? = None,
 ) -> Result[(@image.FloatBitmap, ErrorCorrectionStats), @shape.MsdfError] {
   if bm.channels != 3 && bm.channels != 4 {
     return Err(
@@ -265,7 +268,7 @@ pub fn error_correct_msdf(
   // Step 2: stencil scan for bilinear artifacts across 8-connected neighbors
   let fix_mask = Array::make(total, false)
   let mut detected = 0
-  let offsets : Array[(Int, Int, Double)] = [
+  let offsets : Array[(Int32, Int32, Double)] = [
     (-1, 0, span),
     (1, 0, span),
     (0, -1, span),
