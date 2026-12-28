@@ -68,3 +68,29 @@ Includes Node.js startup, reading the JSON job file, running `run_job_json`, dec
   - **Cause**: The thin JSON exchange boundary (`exchange/job.mbt`) encodes raw PNG bytes into a hexadecimal string and runs `write_escaped` / `s.to_array()` inside UTF-16 JS memory (`responseBytes = 3,546,391` for `atlas_101_64`). Callers embedding `dingyu824/moonmsdf` directly in MoonBit should call `encode_field_png` or `AtlasResult::encode_png` to obtain raw `Array[Byte]` directly without JSON hex expansion.
 - **Uncompressed PNG file size**:
   - By explicit contract ([CONTRACT.md](./CONTRACT.md)), the zero-dependency PNG encoder writes RFC 1950/1951 stored-DEFLATE blocks. A `342×342` RGBA atlas is `468,301` bytes (~`468 KB`, vs. `342 × 342 × 4 = 467,856` raw pixel bytes), and callers requiring smaller transfer sizes can pass the output through any downstream lossless PNG optimizer or use the raw bitmap directly.
+
+## 5. Continued Optimization — `v0.1.1` (`75a2121` → `258ba75`)
+
+Acting directly on the `pngHex` memory/serialization bottleneck identified in Section 4, commit `258ba75` optimizes `exchange/job.mbt` with **100% bit-exact output parity**:
+
+- Replaced `write_escaped(sb, bytes_to_hex(png))` (which built a temporary hex string and allocated a full `Array[Char]` via `s.to_array()`) with a 256-entry `hex_byte_table` streamed directly into a pre-sized `StringBuilder(size_hint=...)`.
+- Replaced `s.to_array()` in `hex_to_bytes` and `run_job_json`'s nesting-depth scanner with direct code-unit indexing (`s[i].to_int()`).
+
+Measured on a clean working tree (`workingTreeDirty: false`) via `python tools/benchmark.py --baseline 75a2121 --rounds 7 --out docs/evidence/perf_comparison_v011.json` ([perf_comparison_v011.json](./evidence/perf_comparison_v011.json)):
+
+| Workload | `v0.1.0` Median (ms) | `258ba75` Median (ms) | Speedup | Latency Delta | `v0.1.0` RSS (MiB) | `258ba75` RSS (MiB) | RSS Delta | Parity |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :---: |
+| `svg_star_32_msdf` | 2.486 | 2.232 | 1.114× | -10.23% | 61.324 | 58.766 | -2.558 MiB | EXACT |
+| `svg_star_128_msdf` | 36.427 | 27.106 | 1.344× | -25.59% | 104.039 | 76.223 | -27.816 MiB | EXACT |
+| `svg_shield_128_mtsdf` | 73.227 | 59.803 | 1.224× | -18.33% | 103.719 | 80.395 | -23.324 MiB | EXACT |
+| `ttf_amp_32_mtsdf` | 6.976 | 6.063 | 1.151× | -13.10% | 67.621 | 58.762 | -8.859 MiB | EXACT |
+| `ttf_eacute_64_mtsdf` | 15.601 | 10.086 | 1.547× | -35.35% | 73.230 | 69.918 | -3.312 MiB | EXACT |
+| `ttf_amp_128_mtsdf` | 93.832 | 73.170 | 1.282× | -22.02% | 103.344 | 80.719 | -22.625 MiB | EXACT |
+| `ttf_amp_256_mtsdf_nopng` *(control)* | 163.733 | 166.689 | 0.982× | +1.81% | 83.426 | 83.371 | -0.055 MiB | EXACT |
+| `ttf_amp_256_mtsdf_png` | 246.056 | 194.110 | 1.268× | -21.11% | 204.145 | 181.859 | -22.286 MiB | EXACT |
+| `atlas_101_32_mtsdf` | 239.799 | 206.242 | 1.163× | -13.99% | 226.684 | 176.672 | **-50.012 MiB** | EXACT |
+| `atlas_101_64_mtsdf` | 1240.932 | 741.387 | **1.674×** | **-40.26%** | 631.492 | 365.930 | **-265.562 MiB** | EXACT |
+
+- **End-to-end CLI wall time (`atlas_101_32`, 5 ABBA rounds)**: **`344.381 ms → 302.869 ms`** (`1.137×`, `-12.05%`), PNG SHA-256 `9ad5ee1642a18ec33d022d8b109467f9300b839e2a634980c6874399adf45454` unchanged.
+- **Control verification**: `ttf_amp_256_mtsdf_nopng` (which does not emit `pngHex`) stayed within run-to-run noise (`+1.81%` latency, `-0.055 MiB` RSS), confirming the `-265.562 MiB` RSS and `-40.26%` latency reductions on `atlas_101_64_mtsdf` come cleanly from streaming hex serialization without altering any distance computation.
+
