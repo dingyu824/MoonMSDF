@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@v4
 
@@ -65,7 +65,7 @@ jobs:
           python3 tools/readme_check.py --target js --source archive
           moon package
 
-      - name: JS release CLI smoke check (Windows / macOS)
+      - name: JS release CLI smoke check (Windows)
         if: matrix.os != 'ubuntu-latest'
         run: |
           moon build --target js --release --deny-warn

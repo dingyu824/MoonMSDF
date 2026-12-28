@@ -45,7 +45,7 @@ import {
 }
 ```
 
-> Verified with **`moonc v1.0.0-rc3+59b6157b9`** / **`moon 0.1.20261218`** across all 4 targets (`wasm`, `wasm-gc`, `js`, `native`, debug & release, `--deny-warn`, zero warning suppressions) on Ubuntu, macOS, and Windows.
+> Verified with **`moonc v1.0.0-rc3+59b6157b9`** / **`moon 0.1.20261218`** across all 4 targets (`wasm`, `wasm-gc`, `js`, `native`, debug & release, `--deny-warn`, zero warning suppressions) on Ubuntu and Windows.
 
 ## Interactive Browser Studio
 

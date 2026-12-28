@@ -2,31 +2,43 @@
 
 This document tracks the release history and 3-layer independent consumer verification for **`dingyu824/moonmsdf`**.
 
-## 1. Release Candidate `0.1.2` (`moonc v1.0.0-rc3`, 4-Target Debug/Release + Browser Studio)
+## 1. Published Release `0.1.2` (Latest on `mooncakes.io`)
 
 | Field | Value |
 | --- | --- |
 | Module | `dingyu824/moonmsdf` |
-| Version | `0.1.2` |
+| Version | `0.1.2` (`latest_version`) |
 | License | `MIT` |
 | Repository | `https://github.com/dingyu824/MoonMSDF` |
-| Live Browser Studio (GitHub Pages) | `https://dingyu824.github.io/MoonMSDF/` |
+| GitHub Release | [v0.1.2](https://github.com/dingyu824/MoonMSDF/releases/tag/v0.1.2) |
+| Live Browser Studio (GitHub Pages) | [https://dingyu824.github.io/MoonMSDF/](https://dingyu824.github.io/MoonMSDF/) ([Pages Run #52272812780](https://github.com/dingyu824/MoonMSDF/actions/runs/52272812780)) |
 | Mooncakes Page | `https://mooncakes.io/docs/dingyu824/moonmsdf` |
 | Mooncakes / GitHub Owner | `dingyu824` |
 | Runtime Dependencies | `0` (only `moonbitlang/core`) |
 | Toolchain | `moonc v1.0.0-rc3+59b6157b9` / `moon 0.1.20261218` (zero warning suppressions) |
 | Verified Targets | `wasm`, `wasm-gc`, `js`, `native` (debug & release, `--deny-warn`) |
-| Package Hygiene | `.moonignore` excludes `web/`, `scripts/`, `_build/`, `.mooncakes/`, `__pycache__/` |
+| Release Commit (`v0.1.2` tag) | `0d247ed8668bdd2228d26cc4a496b39774aea696` (`0d247ed`) |
+| Published Timestamp (UTC) | `2026-12-28T09:52:39Z` |
+| Published Archive | `dingyu824-moonmsdf-0.1.2.zip` (`435,922` bytes; `.moonignore` excludes `web/` & `scripts/`) |
+| Published Archive SHA-256 | `d42bb31e4285937e02731fc962d54db21a330aa153e875e24457193372f472f9` (exact match with `mooncakes.io` registry `checksum`) |
 
-### Pre-Publish Checklist (`0.1.2`)
+### Completed 3-Layer Verification (`0.1.2`)
+
+Executed on `2026-12-28T09:53:34Z` via `python tools/verify_m1.py`, `python tools/verify_all.py`, `python tools/readme_check.py --source archive`, and:
+
+```powershell
+python tools/registry_consumer.py --version 0.1.2 --expected-sha256 d42bb31e4285937e02731fc962d54db21a330aa153e875e24457193372f472f9 --readme
+```
 
 - [x] `moon fmt --check`, `moon info` (`.mbti` clean), `38/38` `--deny-warn` unit tests across all 4 targets (`wasm`, `wasm-gc`, `js`, `native`) in both debug and release modes, 5 examples across all 4 targets
 - [x] **Layer 1 (`git archive`)**: `wasm` / `wasm-gc` / `js` / `native` identical (`CONSUMER_OK png=852 iou=1`, [c7_cli_consumers.json](./evidence/c7_cli_consumers.json))
 - [x] **Layer 2 (`moon package` ZIP)**: required files verified (`LICENSE`, `README.md`, `moon.mod`, `THIRD_PARTY.md`), `.moonignore` verified (`web/` & `scripts/` excluded), `wasm` / `wasm-gc` / `js` / `native` identical (`CONSUMER_OK png=852 iou=1`)
-- [ ] **Layer 3 (`mooncakes.io` live registry + `--readme`)**: run after `moon publish` via:
-  ```powershell
-  python tools/registry_consumer.py --version 0.1.2 --expected-sha256 <ZIP_SHA256> --readme
-  ```
+- [x] **Layer 3 (`mooncakes.io` live registry + `--readme`)** ([c7_registry_consumer.json](./evidence/c7_registry_consumer.json)):
+  - Isolated temporary directory confirmed **no ancestor `moon.work`** (`noAncestorMoonWork: true`).
+  - `moon view dingyu824/moonmsdf@0.1.2 --json` returned `status: "success"` with registry `checksum = d42bb31e4285937e02731fc962d54db21a330aa153e875e24457193372f472f9` (`checksumMatched: true`).
+  - `moon add dingyu824/moonmsdf@0.1.2` + `moon tree --json` resolved `name = "dingyu824/moonmsdf"`, `version = "0.1.2"`, `source.kind = "registry"`, `workspace_member = false`.
+  - Consumer compiled (`--deny-warn`) and ran identically across `wasm`, `wasm-gc`, `js`, and `native`: `REGISTRY_CONSUMER_OK rgb=3172 rgba=1108 err=1 iou=0.9999147266990706 otf_rejected=true`.
+  - `README.md` Quick Start replayed (`--deny-warn`) against the live registry package identically across `wasm`, `wasm-gc`, `js`, and `native`: `PNG bytes=3172, 8x IoU=1`.
 
 ---
 
